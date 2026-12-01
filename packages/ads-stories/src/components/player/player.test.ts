@@ -16,6 +16,7 @@ import {
   NEAR_GAP,
   neighborOffsets,
   PlayerController,
+  playerStyles,
   type PlayerRenderOptions,
 } from "./player";
 import type { StoryMedia } from "../../types";
@@ -39,6 +40,7 @@ describe("PlayerController", () => {
   afterEach(() => {
     for (const controller of opened.splice(0)) controller.close();
     document.body.replaceChildren();
+    document.documentElement.style.overflow = "";
   });
 
   // Rendered and opened as the element does it. onClose closes the player.
@@ -139,6 +141,48 @@ describe("PlayerController", () => {
     expect(document.activeElement).toBe(expand);
   });
 
+  it("hides the page's scrollbar only while expanded", async () => {
+    const { style } = document.documentElement;
+    style.overflow = "scroll";
+    const { toggleExpanded } = await setup();
+    expect(style.overflow).toBe("scroll");
+
+    await toggleExpanded();
+    expect(style.overflow).toBe("hidden");
+
+    await toggleExpanded();
+    expect(style.overflow).toBe("scroll");
+  });
+
+  describe("on narrow screens", () => {
+    beforeEach(() => {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query === "(max-width: 768px)",
+      }));
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("opens straight in the expanded view", async () => {
+      const { player, expand, close } = await setup();
+
+      expect(shownAs(player)).toBe("modal");
+      expect(player.hasAttribute("data-expanded")).toBe(true);
+      expect(expand?.getAttribute("aria-label")).toBe("Reduzir vídeo");
+      expect(document.documentElement.style.overflow).toBe("hidden");
+      expect(document.activeElement).toBe(close);
+    });
+
+    // jsdom applies no CSS: the rule itself is what hides the button.
+    it("hides the collapse button in the expanded view only", () => {
+      expect(playerStyles.cssText).toMatch(
+        /@media \(max-width: 768px\) \{\s*\.player\[data-expanded\] \.player-expand \{\s*display: none;/,
+      );
+    });
+  });
+
   it("survives two expand clicks in the same task", async () => {
     const { player, expand } = await setup();
 
@@ -178,6 +222,7 @@ describe("PlayerController", () => {
 
     controller.close();
     expect(shownAs(player)).toBeNull();
+    expect(document.documentElement.style.overflow).toBe("");
   });
 
   it("opens again after closing, as the mini player", async () => {

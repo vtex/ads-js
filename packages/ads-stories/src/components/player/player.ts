@@ -28,6 +28,15 @@ import type { StoryMedia } from "../../types";
 export const NEAR_GAP = 72;
 export const FAR_GAP = 48;
 
+/**
+ * Screens this narrow open the player expanded, without the mini player, and
+ * the expanded view has no button to collapse it.
+ */
+const OPENS_EXPANDED = css`(max-width: 768px)`;
+
+const opensExpanded = () =>
+  globalThis.matchMedia?.(OPENS_EXPANDED.toString()).matches ?? false;
+
 // The player is a <dialog> shown in the top layer, so no store z-index,
 // overflow or transform can hide or move it.
 //
@@ -370,13 +379,17 @@ export const playerStyles = css`
       border-radius: 0;
     }
 
-    /* Below the sound button, at the top right of the video. Placed in the
-       video frame, not the screen: the frame is centered, so on screens
-       taller than 9:16 its top is below the screen's. */
+    /* At the top right of the video, with the sound button on its left.
+       Placed in the video frame, not the screen: the frame is centered, so on
+       screens taller than 9:16 its top is below the screen's. */
     .player[data-expanded] .player-controls {
       position: absolute;
-      top: 60px;
+      top: 12px;
       right: 12px;
+    }
+
+    .player[data-expanded] .player-sound {
+      right: 60px;
     }
 
     /* No room for the other Stories' covers: previous and next go inside
@@ -406,6 +419,13 @@ export const playerStyles = css`
     from {
       opacity: 0;
       transform: translateY(8px);
+    }
+  }
+
+  /* The mini player keeps it: the screen may have narrowed while it showed. */
+  @media ${OPENS_EXPANDED} {
+    .player[data-expanded] .player-expand {
+      display: none;
     }
   }
 
@@ -649,6 +669,8 @@ export class PlayerController implements ReactiveController {
   private switched = false;
   /** The dialog is showing, in the mode `expanded` says. */
   private shown = false;
+  /** The page's own inline overflow, kept while the expanded view hides it. */
+  private pageOverflow?: string;
 
   private readonly dialog = createRef<HTMLDialogElement>();
   private readonly expandButton = createRef<HTMLButtonElement>();
@@ -684,7 +706,8 @@ export class PlayerController implements ReactiveController {
   }
 
   /**
-   * Opens the mini player, plays the video with the sound on (muted if the
+   * Opens the mini player, or the expanded view on narrow screens
+   * (OPENS_EXPANDED), plays the video with the sound on (muted if the
    * browser blocks it) and focuses the close button.
    * With `productOpen`, the product panel shows open (the shopper chose the
    * product).
@@ -694,7 +717,7 @@ export class PlayerController implements ReactiveController {
 
     document.addEventListener("keydown", this.onKeyDown);
     this.isOpen = true;
-    this.expanded = false;
+    this.expanded = opensExpanded();
     this.productOpen = productOpen;
     this.switched = false;
     this.video.reset();
@@ -804,13 +827,17 @@ export class PlayerController implements ReactiveController {
   }
 
   // Mini: a manual popover, or a non-modal dialog without popover support.
-  // Expanded: a modal dialog.
+  // Expanded: a modal dialog, with the page's scrollbar hidden behind it.
   // Already showing: a second expand click in the same task resumes after the
   // first one has shown the dialog, and showing it again would throw.
   private show(dialog: HTMLDialogElement) {
     if (this.shown) return;
-    if (this.expanded) dialog.showModal();
-    else if (supportsPopover(dialog)) dialog.showPopover();
+    if (this.expanded) {
+      dialog.showModal();
+      const { style } = document.documentElement;
+      this.pageOverflow = style.overflow;
+      style.overflow = "hidden";
+    } else if (supportsPopover(dialog)) dialog.showPopover();
     else dialog.show();
     this.shown = true;
   }
@@ -821,6 +848,10 @@ export class PlayerController implements ReactiveController {
     if (!this.shown) return;
     if (!this.expanded && supportsPopover(dialog)) dialog.hidePopover();
     else dialog.close();
+    if (this.pageOverflow !== undefined) {
+      document.documentElement.style.overflow = this.pageOverflow;
+      this.pageOverflow = undefined;
+    }
     this.shown = false;
   }
 
