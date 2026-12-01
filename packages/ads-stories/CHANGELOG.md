@@ -1,5 +1,13 @@
 # @vtex/ads-stories
 
+## 0.10.1
+
+### Patch Changes
+
+- 76b4784: Hide the page's scrollbar behind the expanded Story player.
+- 6aa8d92: In the expanded Story player on narrow screens, show the sound and close buttons side by side at the top right, with close on the right.
+- 9e1f9a8: On screens 768px wide or narrower, open the Story player straight in the expanded view, without the mini player or the button to collapse it.
+
 ## 0.10.0
 
 ### Minor Changes
