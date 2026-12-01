@@ -40,6 +40,7 @@ describe("PlayerController", () => {
   afterEach(() => {
     for (const controller of opened.splice(0)) controller.close();
     document.body.replaceChildren();
+    document.documentElement.style.overflow = "";
   });
 
   // Rendered and opened as the element does it. onClose closes the player.
@@ -143,18 +144,14 @@ describe("PlayerController", () => {
   it("hides the page's scrollbar only while expanded", async () => {
     const { style } = document.documentElement;
     style.overflow = "scroll";
-    try {
-      const { toggleExpanded } = await setup();
-      expect(style.overflow).toBe("scroll");
+    const { toggleExpanded } = await setup();
+    expect(style.overflow).toBe("scroll");
 
-      await toggleExpanded();
-      expect(style.overflow).toBe("hidden");
+    await toggleExpanded();
+    expect(style.overflow).toBe("hidden");
 
-      await toggleExpanded();
-      expect(style.overflow).toBe("scroll");
-    } finally {
-      style.overflow = "";
-    }
+    await toggleExpanded();
+    expect(style.overflow).toBe("scroll");
   });
 
   describe("on narrow screens", () => {
