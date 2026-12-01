@@ -28,6 +28,15 @@ import type { StoryMedia } from "../../types";
 export const NEAR_GAP = 72;
 export const FAR_GAP = 48;
 
+/**
+ * Screens this narrow open the player expanded, without the mini player, and
+ * the expanded view has no button to collapse it.
+ */
+const OPENS_EXPANDED = css`(max-width: 768px)`;
+
+const opensExpanded = () =>
+  globalThis.matchMedia?.(OPENS_EXPANDED.toString()).matches ?? false;
+
 // The player is a <dialog> shown in the top layer, so no store z-index,
 // overflow or transform can hide or move it.
 //
@@ -409,6 +418,13 @@ export const playerStyles = css`
     }
   }
 
+  /* The mini player keeps it: the screen may have narrowed while it showed. */
+  @media ${OPENS_EXPANDED} {
+    .player[data-expanded] .player-expand {
+      display: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .player {
       animation: none;
@@ -686,7 +702,8 @@ export class PlayerController implements ReactiveController {
   }
 
   /**
-   * Opens the mini player, plays the video with the sound on (muted if the
+   * Opens the mini player, or the expanded view on narrow screens
+   * (OPENS_EXPANDED), plays the video with the sound on (muted if the
    * browser blocks it) and focuses the close button.
    * With `productOpen`, the product panel shows open (the shopper chose the
    * product).
@@ -696,7 +713,7 @@ export class PlayerController implements ReactiveController {
 
     document.addEventListener("keydown", this.onKeyDown);
     this.isOpen = true;
-    this.expanded = false;
+    this.expanded = opensExpanded();
     this.productOpen = productOpen;
     this.switched = false;
     this.video.reset();

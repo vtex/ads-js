@@ -16,6 +16,7 @@ import {
   NEAR_GAP,
   neighborOffsets,
   PlayerController,
+  playerStyles,
   type PlayerRenderOptions,
 } from "./player";
 import type { StoryMedia } from "../../types";
@@ -154,6 +155,35 @@ describe("PlayerController", () => {
     } finally {
       style.overflow = "";
     }
+  });
+
+  describe("on narrow screens", () => {
+    beforeEach(() => {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query === "(max-width: 768px)",
+      }));
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("opens straight in the expanded view", async () => {
+      const { player, expand, close } = await setup();
+
+      expect(shownAs(player)).toBe("modal");
+      expect(player.hasAttribute("data-expanded")).toBe(true);
+      expect(expand?.getAttribute("aria-label")).toBe("Reduzir vídeo");
+      expect(document.documentElement.style.overflow).toBe("hidden");
+      expect(document.activeElement).toBe(close);
+    });
+
+    // jsdom applies no CSS: the rule itself is what hides the button.
+    it("hides the collapse button in the expanded view only", () => {
+      expect(playerStyles.cssText).toMatch(
+        /@media \(max-width: 768px\) \{\s*\.player\[data-expanded\] \.player-expand \{\s*display: none;/,
+      );
+    });
   });
 
   it("survives two expand clicks in the same task", async () => {
