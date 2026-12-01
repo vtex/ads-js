@@ -139,6 +139,23 @@ describe("PlayerController", () => {
     expect(document.activeElement).toBe(expand);
   });
 
+  it("hides the page's scrollbar only while expanded", async () => {
+    const { style } = document.documentElement;
+    style.overflow = "scroll";
+    try {
+      const { toggleExpanded } = await setup();
+      expect(style.overflow).toBe("scroll");
+
+      await toggleExpanded();
+      expect(style.overflow).toBe("hidden");
+
+      await toggleExpanded();
+      expect(style.overflow).toBe("scroll");
+    } finally {
+      style.overflow = "";
+    }
+  });
+
   it("survives two expand clicks in the same task", async () => {
     const { player, expand } = await setup();
 
@@ -178,6 +195,7 @@ describe("PlayerController", () => {
 
     controller.close();
     expect(shownAs(player)).toBeNull();
+    expect(document.documentElement.style.overflow).toBe("");
   });
 
   it("opens again after closing, as the mini player", async () => {

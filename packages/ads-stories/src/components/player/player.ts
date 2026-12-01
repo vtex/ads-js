@@ -649,6 +649,8 @@ export class PlayerController implements ReactiveController {
   private switched = false;
   /** The dialog is showing, in the mode `expanded` says. */
   private shown = false;
+  /** The page's own inline overflow, kept while the expanded view hides it. */
+  private pageOverflow?: string;
 
   private readonly dialog = createRef<HTMLDialogElement>();
   private readonly expandButton = createRef<HTMLButtonElement>();
@@ -804,13 +806,17 @@ export class PlayerController implements ReactiveController {
   }
 
   // Mini: a manual popover, or a non-modal dialog without popover support.
-  // Expanded: a modal dialog.
+  // Expanded: a modal dialog, with the page's scrollbar hidden behind it.
   // Already showing: a second expand click in the same task resumes after the
   // first one has shown the dialog, and showing it again would throw.
   private show(dialog: HTMLDialogElement) {
     if (this.shown) return;
-    if (this.expanded) dialog.showModal();
-    else if (supportsPopover(dialog)) dialog.showPopover();
+    if (this.expanded) {
+      dialog.showModal();
+      const { style } = document.documentElement;
+      this.pageOverflow = style.overflow;
+      style.overflow = "hidden";
+    } else if (supportsPopover(dialog)) dialog.showPopover();
     else dialog.show();
     this.shown = true;
   }
@@ -821,6 +827,10 @@ export class PlayerController implements ReactiveController {
     if (!this.shown) return;
     if (!this.expanded && supportsPopover(dialog)) dialog.hidePopover();
     else dialog.close();
+    if (this.pageOverflow !== undefined) {
+      document.documentElement.style.overflow = this.pageOverflow;
+      this.pageOverflow = undefined;
+    }
     this.shown = false;
   }
 
