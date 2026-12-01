@@ -379,13 +379,17 @@ export const playerStyles = css`
       border-radius: 0;
     }
 
-    /* Below the sound button, at the top right of the video. Placed in the
-       video frame, not the screen: the frame is centered, so on screens
-       taller than 9:16 its top is below the screen's. */
+    /* At the top right of the video, with the sound button on its left.
+       Placed in the video frame, not the screen: the frame is centered, so on
+       screens taller than 9:16 its top is below the screen's. */
     .player[data-expanded] .player-controls {
       position: absolute;
-      top: 60px;
+      top: 12px;
       right: 12px;
+    }
+
+    .player[data-expanded] .player-sound {
+      right: 60px;
     }
 
     /* No room for the other Stories' covers: previous and next go inside
