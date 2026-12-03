@@ -1,5 +1,12 @@
 # @vtex/ads-react
 
+## 0.6.2
+
+### Patch Changes
+
+- Updated dependencies [67737b7]
+  - @vtex/ads-core@0.7.0
+
 ## 0.6.1
 
 ### Patch Changes
