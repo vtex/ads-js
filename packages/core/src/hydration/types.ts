@@ -55,36 +55,6 @@ export interface ProductFetcherOptions {
 }
 
 /**
- * A product's price, as plain numbers. `listPrice` is the "from" price, only
- * present when it is above `price` (the product is on sale).
- * @public
- */
-export interface ProductPrice {
-  price: number;
-  listPrice?: number;
-}
-
-/**
- * Function type for reading an offer's price from a fetched product.
- * Undefined when the product has no price for that offer.
- * @public
- */
-export type ProductPriceReader<TProduct> = (
-  product: TProduct,
-  offer: Offer,
-) => ProductPrice | undefined;
-
-/**
- * Function type for reading whether an offer can be bought from a fetched
- * product. Undefined when the product doesn't say.
- * @public
- */
-export type ProductAvailabilityReader<TProduct> = (
-  product: TProduct,
-  offer: Offer,
-) => boolean | undefined;
-
-/**
  * Function type for fetching products based on offers
  * @public
  */
@@ -156,9 +126,7 @@ export interface HydratedStory<T> {
   product?: T;
   /**
    * The offer of the Story's product, as the fetcher and the matcher got it:
-   * pass it with `product` to a `ProductPriceReader` or a
-   * `ProductAvailabilityReader`. Missing for a link
-   * Story.
+   * the SKU and seller to read from `product`. Missing for a link Story.
    */
   offer?: Offer;
   advertisement: Advertisement;

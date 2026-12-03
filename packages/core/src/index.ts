@@ -3,8 +3,6 @@ export { hydrateAds } from "./hydration/hydrateAds";
 export {
   intelligentSearchFetcher,
   intelligentSearchMatcher,
-  intelligentSearchPrice,
-  intelligentSearchAvailability,
 } from "./hydration/intelligentSearch";
 
 export type {
@@ -18,9 +16,6 @@ export type {
 export type {
   ProductFetcher,
   ProductFetcherOptions,
-  ProductPrice,
-  ProductPriceReader,
-  ProductAvailabilityReader,
   ProductMatchesOffer,
   HydratedSponsoredProduct,
   HydratedAdsResponse,
