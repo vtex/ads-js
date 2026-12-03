@@ -34,10 +34,10 @@ import {
 import type { StoryAd } from "../types";
 import {
   hydrateStoryProducts,
-  intelligentSearchHydration,
   type StoryHydration,
   type StoryProductDetails,
 } from "../utils/hydrate-products";
+import { intelligentSearchHydration } from "../utils/intelligent-search";
 import { fetchStories } from "../utils/fetch-story";
 import { httpUrl } from "../utils/safe-url";
 import { decodeImage, firstReady } from "../utils/media-ready";

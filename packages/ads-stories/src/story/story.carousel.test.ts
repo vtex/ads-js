@@ -34,8 +34,6 @@ vi.mock("@vtex/ads-core", () => ({
   hydrateAds: vi.fn(),
   intelligentSearchFetcher: vi.fn(),
   intelligentSearchMatcher: vi.fn(),
-  intelligentSearchPrice: vi.fn(),
-  intelligentSearchAvailability: vi.fn(),
 }));
 
 const getRawAdsMock = vi.mocked(getRawAds);

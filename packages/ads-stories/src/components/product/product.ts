@@ -23,8 +23,8 @@ export interface CardProduct {
   /** Accessible name of the product button: name and prices. */
   label: string;
   /**
-   * The product's details are being fetched: placeholders show in their
-   * place (for now, the price's).
+   * The product's details are being fetched: placeholders show in place of
+   * the image, the name, the price and add to cart.
    */
   isLoading?: boolean;
   /**
@@ -38,13 +38,18 @@ export interface CardProduct {
 /**
  * The Story's product as fetched: `"loading"` while the request runs, its
  * details once found, or undefined without them (no request, not found,
- * failed). Without a fetched price, the ad server's shows.
+ * failed). Without a fetched price, name or image, the ad server's shows.
  */
 export type FetchedProduct = StoryProductDetails | "loading" | undefined;
 
 /**
  * The card's view of a Story's product, or undefined when the Story has none
- * (its destination is a link) or the product has no name.
+ * (its destination is a link) or the product has no name, fetched or from the
+ * ad server.
+ *
+ * The name and the image are the fetched ones when there are, and otherwise
+ * the ad server's. While the product loads, `name` is the ad server's (for
+ * the accessible name) and placeholders show in place of both.
  *
  * The price is the fetched one when there is one; while the product loads,
  * none; and otherwise the ad server's, from `product_metadata`. A fetched
@@ -59,12 +64,15 @@ export function toCardProduct(
   fetched?: FetchedProduct,
 ): CardProduct | undefined {
   const product = story.product;
-  const name = product?.product_name?.trim();
-  if (!product || !name) return undefined;
+  if (!product) return undefined;
+  const details = fetched === "loading" ? undefined : fetched;
+  const name = details?.name || product.product_name?.trim();
+  if (!name) return undefined;
 
   const base = {
     name,
-    imageUrl: httpUrl(product.image_url) ?? undefined,
+    imageUrl:
+      httpUrl(details?.imageUrl) ?? httpUrl(product.image_url) ?? undefined,
     url: destinationUrl(story.destination_url) ?? undefined,
     sku: product.product_sku?.trim() || undefined,
     seller: product.seller_id?.trim() || undefined,
@@ -98,20 +106,21 @@ const priceSkeleton = html`
   ></span>
 `;
 
-// The add to cart button's place, while the product loads. Hidden from
-// assistive technology, as the price's.
+// The add to cart and view product buttons' places, while the product
+// loads. Hidden from assistive technology, as the price's.
 const addToCartSkeleton = html`
   <span
     class="product-loading product-add-to-cart-loading"
     aria-hidden="true"
   ></span>
 `;
+const viewProductSkeleton = html`
+  <span class="product-loading product-view-loading" aria-hidden="true"></span>
+`;
 
-// The price and, on sale, the "from" price struck through beside it. While
-// the product loads, its placeholder; sold out without a price, the sold out
-// text; otherwise without a price, nothing.
-function renderPrice({ isLoading, soldOut, price, listPrice }: CardProduct) {
-  if (isLoading) return priceSkeleton;
+// The price and, on sale, the "from" price struck through beside it. Sold out
+// without a price, the sold out text; otherwise without a price, nothing.
+function renderPrice({ soldOut, price, listPrice }: CardProduct) {
   if (!price) {
     return soldOut
       ? html`<span class="product-price product-sold-out">${soldOut}</span>`
@@ -128,8 +137,27 @@ function renderPrice({ isLoading, soldOut, price, listPrice }: CardProduct) {
   `;
 }
 
-// Image, name and prices: what the pill shows.
+// The image's and the name's, while the product loads: hidden from assistive
+// technology, which reads the pill's label.
+const summarySkeleton = html`
+  <span
+    class="product-image product-loading product-image-loading"
+    aria-hidden="true"
+  ></span>
+  <span class="product-info">
+    <span
+      class="product-loading product-name-loading"
+      aria-hidden="true"
+    ></span>
+    ${priceSkeleton}
+  </span>
+`;
+
+// Image, name and prices: what the pill shows. While the product loads,
+// placeholders, so the ad server's name and image don't show and then
+// change.
 function renderSummary(product: CardProduct) {
+  if (product.isLoading) return summarySkeleton;
   return html`
     ${product.imageUrl
       ? html`<img class="product-image" alt="" src=${product.imageUrl} />`
@@ -274,6 +302,28 @@ function renderAddToCart(
   `;
 }
 
+// View product: the product page, in a new tab. Its placeholder while the
+// product loads, so it doesn't show before the rest of the panel. Nothing
+// without a URL.
+function renderViewProduct(
+  { isLoading, url }: CardProduct,
+  { labels, onViewProduct }: ExpandableProductOptions,
+) {
+  if (!url) return nothing;
+  if (isLoading) return viewProductSkeleton;
+  return html`
+    <a
+      class="product-action product-view"
+      href=${url}
+      target="_blank"
+      rel="noopener noreferrer"
+      @click=${onForegroundOpen(onViewProduct)}
+    >
+      ${labels.viewProduct}
+    </a>
+  `;
+}
+
 // Announces the quantity in the cart. It stays in the panel while the stepper
 // comes and goes, so the first value is announced too.
 function renderCartStatus(
@@ -291,10 +341,10 @@ function renderCartStatus(
 
 /**
  * The product pill in the player. The pill is a button that opens a panel
- * below it, as in the prototype, with "Adicionar ao carrinho" (a placeholder
- * while the product loads, a disabled "Produto indisponível" when sold out)
- * and "Ver produto" (the product page, in a new tab; only with a URL). Open,
- * the pill turns white.
+ * below it, as in the prototype, with "Adicionar ao carrinho" (a disabled
+ * "Produto indisponível" when sold out) and "Ver produto" (the product page,
+ * in a new tab; only with a URL). While the product loads, both show
+ * placeholders. Open, the pill turns white.
  *
  * Add to cart calls `onAddToCart` and leaves the panel open. With
  * `cartQuantity` above 0, a stepper takes its place: minus (a trash with one
@@ -323,19 +373,7 @@ export function renderExpandableProduct(
         <div class="product-actions">
           ${renderCartStatus(product, options)}
           ${renderAddToCart(product, options)}
-          ${product.url
-            ? html`
-                <a
-                  class="product-action product-view"
-                  href=${product.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  @click=${onForegroundOpen(options.onViewProduct)}
-                >
-                  ${options.labels.viewProduct}
-                </a>
-              `
-            : nothing}
+          ${renderViewProduct(product, options)}
         </div>
       </div>
     </div>

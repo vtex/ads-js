@@ -411,8 +411,22 @@ export const productStyles = css`
     border-radius: 4px;
   }
 
-  /* The add to cart button's: its size and shape. */
-  .product-add-to-cart-loading {
+  /* The image's: its box, in the pulse's colour instead of white. */
+  .product-image-loading {
+    display: block;
+  }
+
+  /* The name's: a line its height, as wide as the info allows. */
+  .product-name-loading {
+    width: 100%;
+    max-width: 140px;
+    height: 16px;
+    border-radius: 4px;
+  }
+
+  /* The add to cart and view product buttons': their size and shape. */
+  .product-add-to-cart-loading,
+  .product-view-loading {
     display: block;
     height: 48px;
     border-radius: var(--_button-radius);

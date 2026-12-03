@@ -10,11 +10,8 @@ import {
 import {
   getRawAds,
   hydrateAds,
-  intelligentSearchAvailability,
   intelligentSearchFetcher,
-  intelligentSearchPrice,
   type HydratedAds,
-  type ProductPrice,
   type StoryAdDetail,
 } from "@vtex/ads-core";
 import {
@@ -40,21 +37,36 @@ vi.mock("@vtex/ads-core", () => ({
   hydrateAds: vi.fn(),
   intelligentSearchFetcher: vi.fn(),
   intelligentSearchMatcher: vi.fn(),
-  intelligentSearchPrice: vi.fn(),
-  intelligentSearchAvailability: vi.fn(),
 }));
 
 const getRawAdsMock = vi.mocked(getRawAds);
 const hydrateAdsMock = vi.mocked(hydrateAds);
-const intelligentSearchPriceMock = vi.mocked(intelligentSearchPrice);
-const intelligentSearchAvailabilityMock = vi.mocked(
-  intelligentSearchAvailability,
-);
+
+// What Intelligent Search sends for every product's offer: change it before a
+// request to change what the products fetched have.
+let catalog: {
+  offer: { Price: number; ListPrice?: number; AvailableQuantity: number };
+  productName?: string;
+  imageUrl?: string;
+};
 
 const WITH_ACCOUNT = { ...REQUIRED_ATTRIBUTES, "account-name": "store" };
 
+// An Intelligent Search product with the SKU, sold by seller "1", as in
+// `catalog`.
+const searchProduct = (sku: string) => ({
+  productName: catalog.productName,
+  items: [
+    {
+      itemId: sku,
+      images: catalog.imageUrl ? [{ imageUrl: catalog.imageUrl }] : [],
+      sellers: [{ sellerId: "1", commertialOffer: { ...catalog.offer } }],
+    },
+  ],
+});
+
 // What hydrateAds resolves to: every Story with a product found, its offer
-// and the product `{ sku }`.
+// and its Intelligent Search product, as in `catalog`.
 function hydrated(
   stories: StoryAdDetail[],
   placement = REQUIRED_ATTRIBUTES.placement,
@@ -64,7 +76,9 @@ function hydrated(
     stories: {
       [placement]: stories.map((story) => ({
         story,
-        product: story.product ? { sku: story.product.product_sku } : undefined,
+        product: story.product
+          ? searchProduct(story.product.product_sku)
+          : undefined,
         offer: story.product
           ? { skuId: story.product.product_sku, sellerId: "1", productId: "" }
           : undefined,
@@ -125,6 +139,10 @@ const priceOf = (el: VtexAdsStoryCarouselElement) =>
     ?.querySelector(".product-price > span")
     ?.textContent?.replace(/\s/g, " ")
     .trim();
+const nameOf = (el: VtexAdsStoryCarouselElement) =>
+  pill(el)?.querySelector(".product-name")?.textContent?.trim();
+const imageOf = (el: VtexAdsStoryCarouselElement) =>
+  pill(el)?.querySelector("img.product-image")?.getAttribute("src");
 const skeletonOf = (el: VtexAdsStoryCarouselElement) =>
   pill(el)?.querySelector(".product-price-loading");
 
@@ -149,10 +167,7 @@ describe(`${TAG_NAME} product hydration`, () => {
     getRawAdsMock.mockResolvedValue(rawAdsWith([mockStory]));
     hydrateAdsMock.mockReset();
     findEveryProduct();
-    intelligentSearchPriceMock.mockReset();
-    intelligentSearchPriceMock.mockReturnValue({ price: 99.9 });
-    intelligentSearchAvailabilityMock.mockReset();
-    intelligentSearchAvailabilityMock.mockReturnValue(true);
+    catalog = { offer: { Price: 99.9, AvailableQuantity: 10 } };
     consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
@@ -184,12 +199,70 @@ describe(`${TAG_NAME} product hydration`, () => {
       publisherId: "publisher-1",
       sessionId: "session-1",
     });
-    expect(intelligentSearchPriceMock).toHaveBeenCalledWith(
-      { sku: "sku-1" },
-      { skuId: "sku-1", sellerId: "1", productId: "" },
-    );
     expect(priceOf(el)).toBe("R$ 99,90");
   });
+
+  it("shows Intelligent Search's name and image over the ad server's", async () => {
+    catalog.productName = "Tênis Runner Azul";
+    catalog.imageUrl = "https://store.vteximg.com.br/arquivos/ids/1/runner.jpg";
+
+    const el = await mount(WITH_ACCOUNT);
+
+    expect(nameOf(el)).toBe("Tênis Runner Azul");
+    expect(imageOf(el)).toBe(
+      "https://store.vteximg.com.br/arquivos/ids/1/runner.jpg",
+    );
+    expect(pill(el)?.getAttribute("aria-label")?.replace(/\s/g, " ")).toBe(
+      "Tênis Runner Azul, R$ 99,90",
+    );
+  });
+
+  it("keeps the ad server's name and image without fetched ones", async () => {
+    const el = await mount(WITH_ACCOUNT);
+
+    expect(nameOf(el)).toBe(mockStory.product?.product_name);
+    expect(imageOf(el)).toBe(mockStory.product?.image_url);
+  });
+
+  it("shows placeholders for the name and image while loading", async () => {
+    hangUntilAborted();
+    const el = await mount(WITH_ACCOUNT);
+
+    expect(nameOf(el)).toBeUndefined();
+    expect(imageOf(el)).toBeUndefined();
+    expect(pill(el)?.querySelector(".product-name-loading")).not.toBeNull();
+    expect(pill(el)?.querySelector(".product-image-loading")).not.toBeNull();
+  });
+
+  it("shows the ad server's name and image without a product request", async () => {
+    const el = await mount(REQUIRED_ATTRIBUTES);
+
+    expect(nameOf(el)).toBe(mockStory.product?.product_name);
+    expect(imageOf(el)).toBe(mockStory.product?.image_url);
+    expect(pill(el)?.querySelector(".product-name-loading")).toBeNull();
+  });
+
+  it.each([
+    ["blank", "  "],
+    ["not a string", 42],
+  ])(
+    "keeps the ad server's name and image when the strategy returns %s",
+    async (_, value) => {
+      const strategy: StoryHydration = {
+        fetcher: vi.fn(),
+        matcher: vi.fn(),
+        mapper: () =>
+          ({ price: { price: 50 }, name: value, imageUrl: value }) as never,
+      };
+
+      const el = await mount(REQUIRED_ATTRIBUTES, (element) => {
+        element.hydration = strategy;
+      });
+
+      expect(nameOf(el)).toBe(mockStory.product?.product_name);
+      expect(imageOf(el)).toBe(mockStory.product?.image_url);
+    },
+  );
 
   it("shows add to cart once the price is fetched", async () => {
     const el = await mount(WITH_ACCOUNT);
@@ -202,7 +275,7 @@ describe(`${TAG_NAME} product hydration`, () => {
     ).toContain("99,90");
   });
 
-  it("shows placeholders for the price and add to cart while loading", async () => {
+  it("shows placeholders for the price and the panel's buttons while loading", async () => {
     hangUntilAborted();
     const el = await mount(WITH_ACCOUNT);
 
@@ -214,13 +287,15 @@ describe(`${TAG_NAME} product hydration`, () => {
     const panel = await openPanel(el);
     expect(panel?.querySelector(".product-add-to-cart")).toBeNull();
     expect(panel?.querySelector(".product-add-to-cart-loading")).not.toBeNull();
+    expect(panel?.querySelector(".product-view")).toBeNull();
+    expect(panel?.querySelector(".product-view-loading")).not.toBeNull();
   });
 
   it("uses the strategy set as a property", async () => {
     const strategy: StoryHydration = {
       fetcher: vi.fn(),
       matcher: vi.fn(),
-      price: vi.fn(() => ({ price: 50, listPrice: 70 })),
+      mapper: vi.fn(() => ({ price: { price: 50, listPrice: 70 } })),
     };
 
     const el = await mount(REQUIRED_ATTRIBUTES, (element) => {
@@ -228,7 +303,7 @@ describe(`${TAG_NAME} product hydration`, () => {
     });
 
     expect(hydrateAdsMock.mock.calls[0][1]).toBe(strategy.fetcher);
-    expect(strategy.price).toHaveBeenCalledTimes(1);
+    expect(strategy.mapper).toHaveBeenCalledTimes(1);
     expect(priceOf(el)).toBe("R$ 50,00");
     expect(
       pill(el)?.querySelector(".product-list-price")?.textContent?.trim(),
@@ -268,14 +343,10 @@ describe(`${TAG_NAME} product hydration`, () => {
   });
 
   it("keeps the price of a sold out product, with a disabled button", async () => {
-    intelligentSearchAvailabilityMock.mockReturnValue(false);
+    catalog.offer.AvailableQuantity = 0;
 
     const el = await mount(WITH_ACCOUNT);
 
-    expect(intelligentSearchAvailabilityMock).toHaveBeenCalledWith(
-      { sku: "sku-1" },
-      { skuId: "sku-1", sellerId: "1", productId: "" },
-    );
     expect(pill(el)?.querySelector(".product-sold-out")).toBeNull();
     expect(priceOf(el)).toBe("R$ 99,90");
     expect(pill(el)?.getAttribute("aria-label")?.replace(/\s/g, " ")).toBe(
@@ -293,8 +364,7 @@ describe(`${TAG_NAME} product hydration`, () => {
   });
 
   it("shows the ad server's price for a sold out product priced 0", async () => {
-    intelligentSearchPriceMock.mockReturnValue({ price: 0 });
-    intelligentSearchAvailabilityMock.mockReturnValue(false);
+    catalog.offer = { Price: 0, AvailableQuantity: 0 };
 
     const el = await mount(WITH_ACCOUNT);
 
@@ -310,8 +380,7 @@ describe(`${TAG_NAME} product hydration`, () => {
         item.product && Object.keys(item.product.product_metadata).length === 0,
     )!;
     getRawAdsMock.mockResolvedValue(rawAdsWith([story]));
-    intelligentSearchPriceMock.mockReturnValue({ price: 0 });
-    intelligentSearchAvailabilityMock.mockReturnValue(false);
+    catalog.offer = { Price: 0, AvailableQuantity: 0 };
 
     const el = await mount(WITH_ACCOUNT);
 
@@ -325,7 +394,7 @@ describe(`${TAG_NAME} product hydration`, () => {
     const strategy: StoryHydration = {
       fetcher: vi.fn(),
       matcher: vi.fn(),
-      price: () => ({ price: 50 }),
+      mapper: () => ({ price: { price: 50 } }),
     };
 
     const el = await mount(REQUIRED_ATTRIBUTES, (element) => {
@@ -349,7 +418,7 @@ describe(`${TAG_NAME} product hydration`, () => {
       const strategy: StoryHydration = {
         fetcher: vi.fn(),
         matcher: vi.fn(),
-        price: () => price as unknown as ProductPrice,
+        mapper: () => ({ price }) as never,
       };
 
       const el = await mount(REQUIRED_ATTRIBUTES, (element) => {
@@ -368,7 +437,7 @@ describe(`${TAG_NAME} product hydration`, () => {
     const strategy: StoryHydration = {
       fetcher: vi.fn(),
       matcher: vi.fn(),
-      price: () => ({ price: 50, listPrice }),
+      mapper: () => ({ price: { price: 50, listPrice } }),
     };
 
     const el = await mount(REQUIRED_ATTRIBUTES, (element) => {
@@ -379,18 +448,42 @@ describe(`${TAG_NAME} product hydration`, () => {
     expect(pill(el)?.querySelector(".product-list-price")).toBeNull();
   });
 
+  it.each([
+    ["nothing", undefined],
+    ["something else", "details"],
+    ["an availability that isn't a boolean", { available: "no" }],
+  ])(
+    "shows the ad server's details when the mapper returns %s",
+    async (_, value) => {
+      const strategy: StoryHydration = {
+        fetcher: vi.fn(),
+        matcher: vi.fn(),
+        mapper: () => value as never,
+      };
+
+      const el = await mount(REQUIRED_ATTRIBUTES, (element) => {
+        element.hydration = strategy;
+      });
+
+      expect(nameOf(el)).toBe(mockStory.product?.product_name);
+      expect(priceOf(el)).toBe("R$ 129,90");
+      expect(
+        (await openPanel(el))?.querySelector(".product-add-to-cart"),
+      ).not.toBeNull();
+    },
+  );
+
   it("keeps the other products when the strategy throws for one", async () => {
-    const error = new Error("broken reader");
+    const error = new Error("broken mapper");
     const strategy: StoryHydration = {
       fetcher: vi.fn(),
       matcher: vi.fn(),
-      price: vi
+      mapper: vi
         .fn()
         .mockImplementationOnce(() => {
           throw error;
         })
-        .mockReturnValue({ price: 50 }),
-      available: () => true,
+        .mockReturnValue({ price: { price: 50 }, available: true }),
     };
 
     const products = await hydrateStoryProducts(
@@ -412,7 +505,7 @@ describe(`${TAG_NAME} product hydration`, () => {
   });
 
   it("shows a price of 0 as the strategy returns it", async () => {
-    intelligentSearchPriceMock.mockReturnValue({ price: 0 });
+    catalog.offer.Price = 0;
 
     const el = await mount(WITH_ACCOUNT);
 
@@ -442,12 +535,12 @@ describe(`${TAG_NAME} product hydration`, () => {
     );
     const el = await mount(WITH_ACCOUNT);
 
-    intelligentSearchPriceMock.mockReturnValue({ price: 10 });
+    catalog.offer.Price = 10;
     el.setAttribute("user-id", "user-2");
     await flush(el);
     expect(priceOf(el)).toBe("R$ 10,00");
 
-    intelligentSearchPriceMock.mockReturnValue({ price: 20 });
+    catalog.offer.Price = 20;
     resolveFirst(hydrated([mockStory]));
     await flush(el);
 

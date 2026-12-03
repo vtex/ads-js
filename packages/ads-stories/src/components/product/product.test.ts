@@ -249,6 +249,36 @@ describe("toCardProduct", () => {
     expect(product?.imageUrl).toBeUndefined();
   });
 
+  it("takes the fetched name and image over the ad server's", () => {
+    const product = toCardProduct(storyWith({}), format, labels, {
+      name: "Running shoe",
+      imageUrl: "https://example.com/running-shoe.jpg",
+    });
+
+    expect(product?.name).toBe("Running shoe");
+    expect(product?.imageUrl).toBe("https://example.com/running-shoe.jpg");
+    expect(product?.label).toBe("Running shoe");
+  });
+
+  it("keeps the ad server's image when the fetched one isn't an http(s) URL", () => {
+    const product = toCardProduct(storyWith({}), format, labels, {
+      imageUrl: "javascript:alert(1)",
+    });
+
+    expect(product?.imageUrl).toBe("https://example.com/shoe.jpg");
+  });
+
+  it("shows a product with a fetched name when the ad server has none", () => {
+    const product = toCardProduct(
+      storyWith({ product_name: "" }),
+      format,
+      labels,
+      { name: "Running shoe" },
+    );
+
+    expect(product?.name).toBe("Running shoe");
+  });
+
   it("takes the Story's destination as the URL, not the product's", () => {
     const product = toCardProduct(storyWith({}), format, labels);
 
@@ -292,6 +322,28 @@ describe("renderProduct", () => {
     const button = container.querySelector<HTMLButtonElement>(".card-product");
     return { button, onSelect };
   }
+
+  it("shows placeholders for the image, name and price while loading", () => {
+    const { button } = mount({
+      name: "Shoe",
+      imageUrl: "https://example.com/shoe.jpg",
+      label: "Shoe",
+      isLoading: true,
+    });
+
+    expect(button?.getAttribute("aria-label")).toBe("Shoe");
+    expect(button?.querySelector("img")).toBeNull();
+    expect(button?.querySelector(".product-name")).toBeNull();
+    for (const placeholder of [
+      ".product-image-loading",
+      ".product-name-loading",
+      ".product-price-loading",
+    ]) {
+      const skeleton = button?.querySelector(placeholder);
+      expect(skeleton?.getAttribute("aria-hidden")).toBe("true");
+      expect(skeleton?.textContent?.trim()).toBe("");
+    }
+  });
 
   it("shows the image, name, price and the struck list price", () => {
     const { button } = mount({
@@ -588,14 +640,28 @@ describe("renderExpandableProduct", () => {
     expect(container.querySelector(".product-view")).not.toBeNull();
   });
 
-  it("has a placeholder in place of add to cart while the product loads", () => {
+  it("has placeholders in place of add to cart and view product while the product loads", () => {
     const { container } = mount({ ...product, isLoading: true }, true);
 
-    const skeleton = container.querySelector(".product-add-to-cart-loading");
-    expect(skeleton?.getAttribute("aria-hidden")).toBe("true");
-    expect(skeleton?.textContent?.trim()).toBe("");
+    for (const placeholder of [
+      ".product-add-to-cart-loading",
+      ".product-view-loading",
+    ]) {
+      const skeleton = container.querySelector(placeholder);
+      expect(skeleton?.getAttribute("aria-hidden")).toBe("true");
+      expect(skeleton?.textContent?.trim()).toBe("");
+    }
     expect(container.querySelector(".product-add-to-cart")).toBeNull();
-    expect(container.querySelector(".product-view")).not.toBeNull();
+    expect(container.querySelector(".product-view")).toBeNull();
+  });
+
+  it("has no view product placeholder without a URL", () => {
+    const { container } = mount(
+      { ...product, url: undefined, isLoading: true },
+      true,
+    );
+
+    expect(container.querySelector(".product-view-loading")).toBeNull();
   });
 
   it("shows a placeholder while the price loads", () => {
