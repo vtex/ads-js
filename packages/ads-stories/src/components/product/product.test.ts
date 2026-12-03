@@ -310,6 +310,25 @@ describe("toCardProduct", () => {
     expect(
       toCardProduct(storyWith({ product_name: "  " }), format, labels),
     ).toBeUndefined();
+    expect(
+      toCardProduct(storyWith({ product_name: "  " }), format, labels, {
+        name: "  ",
+      }),
+    ).toBeUndefined();
+  });
+
+  it("loads a product without a name from the ad server, which may come with it", () => {
+    const product = toCardProduct(
+      storyWith({ product_name: "" }),
+      format,
+      labels,
+      "loading",
+    );
+
+    expect(product).toMatchObject({
+      label: labels.productLoading,
+      isLoading: true,
+    });
   });
 });
 

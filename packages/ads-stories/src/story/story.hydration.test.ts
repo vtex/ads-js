@@ -234,6 +234,40 @@ describe(`${TAG_NAME} product hydration`, () => {
     expect(pill(el)?.querySelector(".product-image-loading")).not.toBeNull();
   });
 
+  it("shows placeholders for a product without a name from the ad server", async () => {
+    const story = {
+      ...mockStory,
+      product: { ...mockStory.product!, product_name: "" },
+    };
+    getRawAdsMock.mockResolvedValue(rawAdsWith([story]));
+    let resolve!: (value: HydratedAds<object>) => void;
+    hydrateAdsMock.mockImplementationOnce(
+      () => new Promise((settle) => (resolve = settle)),
+    );
+    const el = await mount(WITH_ACCOUNT);
+
+    expect(pill(el)?.querySelector(".product-name-loading")).not.toBeNull();
+    expect(pill(el)?.getAttribute("aria-label")).toBe("Carregando produto");
+
+    catalog.productName = "Tênis Runner Azul";
+    resolve(hydrated([story]));
+    await flush(el);
+
+    expect(nameOf(el)).toBe("Tênis Runner Azul");
+  });
+
+  it("drops the placeholders of a product without a name anywhere", async () => {
+    const story = {
+      ...mockStory,
+      product: { ...mockStory.product!, product_name: "" },
+    };
+    getRawAdsMock.mockResolvedValue(rawAdsWith([story]));
+
+    const el = await mount(WITH_ACCOUNT);
+
+    expect(pill(el)).toBeNull();
+  });
+
   it("shows the ad server's name and image without a product request", async () => {
     const el = await mount(REQUIRED_ATTRIBUTES);
 

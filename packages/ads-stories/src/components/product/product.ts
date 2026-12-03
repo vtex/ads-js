@@ -44,12 +44,14 @@ export type FetchedProduct = StoryProductDetails | "loading" | undefined;
 
 /**
  * The card's view of a Story's product, or undefined when the Story has none
- * (its destination is a link) or the product has no name, fetched or from the
- * ad server.
+ * (its destination is a link) or, once loaded, the product has no name,
+ * fetched or from the ad server.
  *
  * The name and the image are the fetched ones when there are, and otherwise
- * the ad server's. While the product loads, `name` is the ad server's (for
- * the accessible name) and placeholders show in place of both.
+ * the ad server's. While the product loads, placeholders show in place of
+ * both, even without a name from the ad server, which may come with the
+ * product; the accessible name is the ad server's name, or
+ * `labels.productLoading` without one.
  *
  * The price is the fetched one when there is one; while the product loads,
  * none; and otherwise the ad server's, from `product_metadata`. A fetched
@@ -66,8 +68,8 @@ export function toCardProduct(
   const product = story.product;
   if (!product) return undefined;
   const details = fetched === "loading" ? undefined : fetched;
-  const name = details?.name || product.product_name?.trim();
-  if (!name) return undefined;
+  const name = details?.name?.trim() || product.product_name?.trim() || "";
+  if (!name && fetched !== "loading") return undefined;
 
   const base = {
     name,
@@ -79,7 +81,8 @@ export function toCardProduct(
   };
 
   if (fetched === "loading") {
-    return { ...base, label: labels.product(name), isLoading: true };
+    const label = name ? labels.product(name) : labels.productLoading;
+    return { ...base, label, isLoading: true };
   }
   const soldOut = fetched?.available === false ? labels.soldOut : undefined;
   const shown = (amounts: ProductPrice | undefined) =>

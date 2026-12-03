@@ -28,6 +28,7 @@ export const pt: StoryLabels = {
   videoFailed: "Não foi possível carregar o vídeo",
   retry: "Tentar de novo",
   videoLoading: "Carregando vídeo",
+  productLoading: "Carregando produto",
   product: (name, price, listPrice, soldOut) => {
     let text = name;
     if (price && listPrice) text = `${name}, de ${listPrice} por ${price}`;

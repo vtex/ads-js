@@ -87,7 +87,8 @@ its SKU.
 While the request runs, the product's image, name and price, and the panel's
 add to cart and view product buttons, show placeholders, so the ad API's name
 and image don't show and then change. Then the fetched details show, as the
-mapper returns them, and so do the buttons. A `listPrice` shows struck through only when it
+mapper returns them, and so do the buttons. A product the ad API sends without
+a name shows the placeholders too, and shows once the mapper brings its name. A `listPrice` shows struck through only when it
 is above the price.
 
 Without a fetched price (no strategy, a request that fails or takes longer
