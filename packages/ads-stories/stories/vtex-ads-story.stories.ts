@@ -178,12 +178,14 @@ export const ProductHydration: Story = {
   args: { placement: "three_stories", accountName: "playground" },
   parameters: {
     note: html`With <code>account-name</code>, the element asks Intelligent
-      Search (mocked) for the products once the cards show. For 2 s the prices
-      and the player's add to cart show placeholders; then the fetched prices
-      replace the ad server's (the first product drops from R$ 129,90 to R$
-      99,90, the third gets a price it didn't have). The second one is out of
-      stock: <em>Esgotado</em>, and a disabled <em>Produto indisponível</em> in
-      the player.`,
+      Search (mocked) for the products once the cards show. For 2 s the images,
+      names and prices, and the player's add to cart and view product, show
+      placeholders; then the fetched prices replace the ad server's (the first
+      product drops from R$ 129,90 to R$ 99,90, the third gets a price it didn't
+      have). The second one is out of stock: <em>Esgotado</em>, and a disabled
+      <em>Produto indisponível</em> in the player. The first product shows
+      Intelligent Search's name and blue image, the second its name only, and
+      the third the ad server's.`,
   },
 };
 
@@ -193,7 +195,7 @@ export const ProductHydrationSlow: Story = {
   parameters: {
     note: html`Intelligent Search takes 8 s, longer than the default 5 s
       <code>hydration-timeout</code>: after 5 s the placeholders give way to the
-      ad server's prices.`,
+      ad server's images, names and prices.`,
   },
 };
 
@@ -245,7 +247,7 @@ const customHydration: StoryHydration<CatalogProduct> = {
     return offers.map(({ skuId }) => ({ skuId, amount: catalog[skuId] }));
   },
   matcher: (product, offer) => product.skuId === offer.skuId,
-  price: (product) => ({ price: product.amount }),
+  mapper: (product) => ({ price: { price: product.amount } }),
 };
 
 export const ProductHydrationCustomStrategy: Story = {
@@ -253,9 +255,9 @@ export const ProductHydrationCustomStrategy: Story = {
   args: { placement: "three_stories", hydration: customHydration },
   parameters: {
     note: html`The <code>hydration</code> property set to the store's own
-      fetcher, matcher and price reader (a fake catalog answering in 1.5 s):
-      every product costs R$ 10,00 less than on the ad server, and the one
-      without a price there costs R$ 50,00.`,
+      fetcher, matcher and mapper (a fake catalog answering in 1.5 s): every
+      product costs R$ 10,00 less than on the ad server, and the one without a
+      price there costs R$ 50,00.`,
   },
 };
 

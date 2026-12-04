@@ -1,5 +1,11 @@
 # @vtex/ads-core
 
+## 0.7.0
+
+### Minor Changes
+
+- 67737b7: **Breaking:** `intelligentSearchPrice`, `intelligentSearchAvailability` and the `ProductPrice`, `ProductPriceReader` and `ProductAvailabilityReader` types are removed. Hydration is a fetcher and a matcher, and the hydrated ads carry the whole fetched product: read its price, availability or any other detail from `product` (for Intelligent Search, the `commertialOffer` of the offer's SKU and seller in `product.items`). `@vtex/ads-stories` now maps Intelligent Search products itself.
+
 ## 0.6.1
 
 ### Patch Changes

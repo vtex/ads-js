@@ -29,6 +29,8 @@ export interface StoryLabels {
   videoLoading: string;
   /** The player's button to load the video again. */
   retry: string;
+  /** The product button while the product loads, without a name to read. */
+  productLoading: string;
   /**
    * The product button: "Tênis, de R$ 159,90 por R$ 129,90", followed by
    * `soldOut` when the product can't be bought.

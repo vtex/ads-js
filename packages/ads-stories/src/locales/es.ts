@@ -28,6 +28,7 @@ export const es: StoryLabels = {
   videoFailed: "No se pudo cargar el video",
   retry: "Intentar de nuevo",
   videoLoading: "Cargando video",
+  productLoading: "Cargando producto",
   product: (name, price, listPrice, soldOut) => {
     let text = name;
     if (price && listPrice)

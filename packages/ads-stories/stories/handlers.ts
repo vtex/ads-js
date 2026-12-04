@@ -60,6 +60,10 @@ type SearchEntry = {
   Price: number;
   ListPrice: number;
   Stock: number;
+  /** The product's name. Missing: the ad server's shows. */
+  Name?: string;
+  /** The SKU's image. Missing: the ad server's shows. */
+  Image?: string;
 };
 
 // The query parameter that tells the image mock how long to take. Past the
@@ -97,10 +101,25 @@ const withFailingVideo = (story: StoryAdDetail): StoryAdDetail => {
 };
 
 // The catalog behind the mock, by SKU: what Intelligent Search sends for the
-// test Stories' products, sold by seller 1.
+// test Stories' products, sold by seller 1. The first has its own name and
+// image, the second only its own name, and the third neither, so the ad
+// server's show.
 const SEARCH_PRODUCTS: Record<string, SearchEntry> = {
-  "sku-1": { productId: "1", Price: 99.9, ListPrice: 149.9, Stock: 10 },
-  "sku-2": { productId: "2", Price: 79.9, ListPrice: 79.9, Stock: 0 },
+  "sku-1": {
+    productId: "1",
+    Price: 99.9,
+    ListPrice: 149.9,
+    Stock: 10,
+    Name: "Tênis Runner (Intelligent Search)",
+    Image: "https://dummyimage.com/240x240/1c57e3/fff&text=IS+1",
+  },
+  "sku-2": {
+    productId: "2",
+    Price: 79.9,
+    ListPrice: 79.9,
+    Stock: 0,
+    Name: "Garrafa térmica (Intelligent Search)",
+  },
   "sku-3": { productId: "3", Price: 49.9, ListPrice: 59.9, Stock: 10 },
 };
 
@@ -110,12 +129,14 @@ const SEARCH =
 // An Intelligent Search product, with only what the hydration reads.
 const searchProduct = (
   skuId: string,
-  { productId, Price, ListPrice, Stock }: SearchEntry,
+  { productId, Price, ListPrice, Stock, Name, Image }: SearchEntry,
 ) => ({
   productId,
+  productName: Name,
   items: [
     {
       itemId: skuId,
+      images: Image ? [{ imageUrl: Image }] : [],
       sellers: [
         {
           sellerId: "1",

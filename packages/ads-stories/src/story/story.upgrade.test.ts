@@ -14,8 +14,6 @@ vi.mock("@vtex/ads-core", () => ({
   hydrateAds: vi.fn(),
   intelligentSearchFetcher: vi.fn(),
   intelligentSearchMatcher: vi.fn(),
-  intelligentSearchPrice: vi.fn(),
-  intelligentSearchAvailability: vi.fn(),
 }));
 
 // Separate file: the element must not be defined yet when the test starts,

@@ -28,6 +28,7 @@ export const en: StoryLabels = {
   videoFailed: "Couldn't load the video",
   retry: "Try again",
   videoLoading: "Loading video",
+  productLoading: "Loading product",
   product: (name, price, listPrice, soldOut) => {
     let text = name;
     if (price && listPrice) text = `${name}, was ${listPrice}, now ${price}`;
