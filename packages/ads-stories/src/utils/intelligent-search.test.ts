@@ -121,6 +121,7 @@ describe("intelligentSearchMapper", () => {
 
   it.each([
     ["missing", undefined],
+    ["null", null],
     ["NaN", Number.NaN],
     ["a string", "10"],
   ])(

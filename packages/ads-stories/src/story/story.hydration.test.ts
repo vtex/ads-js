@@ -397,6 +397,31 @@ describe(`${TAG_NAME} product hydration`, () => {
     expect(panel?.querySelector(".product-view")).not.toBeNull();
   });
 
+  it("shows a product a custom strategy says can't be bought as sold out", async () => {
+    const strategy: StoryHydration = {
+      fetcher: vi.fn(),
+      matcher: vi.fn(),
+      mapper: () => ({ price: { price: 50 }, available: false }),
+    };
+
+    const el = await mount(REQUIRED_ATTRIBUTES, (element) => {
+      element.hydration = strategy;
+    });
+
+    expect(priceOf(el)).toBe("R$ 50,00");
+    expect(pill(el)?.getAttribute("aria-label")?.replace(/\s/g, " ")).toBe(
+      `${mockStory.product?.product_name}, R$ 50,00, Esgotado`,
+    );
+
+    const panel = await openPanel(el);
+    const unavailable = panel?.querySelector<HTMLButtonElement>(
+      ".product-unavailable",
+    );
+    expect(unavailable?.disabled).toBe(true);
+    expect(unavailable?.textContent?.trim()).toBe("Produto indisponível");
+    expect(panel?.querySelector(".product-add-to-cart")).toBeNull();
+  });
+
   it("shows the ad server's price for a sold out product priced 0", async () => {
     catalog.offer = { Price: 0, AvailableQuantity: 0 };
 

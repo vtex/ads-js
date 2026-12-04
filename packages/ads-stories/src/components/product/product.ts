@@ -23,8 +23,8 @@ export interface CardProduct {
   /** Accessible name of the product button: name and prices. */
   label: string;
   /**
-   * The product's details are being fetched: placeholders show in place of
-   * the image, the name, the price and add to cart.
+   * The product's details are being fetched: skeleton shows in place of the
+   * product's details.
    */
   isLoading?: boolean;
   /**
