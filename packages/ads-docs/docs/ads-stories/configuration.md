@@ -46,9 +46,9 @@ the console, so it can be told apart from a placement with no Story.
 
 Changing any attribute requests the Stories again, except `timeout`,
 `hydration-timeout`, `inactive-autoplay`, `slide-duration`, `currency`,
-`label-add-to-cart` and `label-view-product`. A new time limit applies to the
-next request, and a new `slide-duration` starts the highlighted Story's time
-over.
+`label-add-to-cart`, `label-view-product`, `label-unavailable` and
+`label-sold-out`. A new time limit applies to the next request, and a new
+`slide-duration` starts the highlighted Story's time over.
 
 ## Language
 

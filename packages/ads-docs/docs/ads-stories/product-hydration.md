@@ -49,8 +49,8 @@ leaves out, or returns in another shape, shows as the ad API sent it.
 ```js
 const story = document.querySelector("vtex-ads-story-carousel");
 story.hydration = {
-  fetcher: async (offers, identity, { signal }) =>
-    fetchMyProducts(offers, signal),
+  fetcher: async (offers, identity, options) =>
+    fetchMyProducts(offers, options?.signal),
   matcher: (product, offer) => product.sku === offer.skuId,
   mapper: (product) => ({
     price: { price: product.price, listPrice: product.listPrice },
