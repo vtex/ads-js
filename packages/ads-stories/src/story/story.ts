@@ -1,4 +1,11 @@
-import { css, html, LitElement, nothing, type PropertyValues } from "lit";
+import {
+  css,
+  html,
+  LitElement,
+  nothing,
+  type PropertyDeclarations,
+  type PropertyValues,
+} from "lit";
 import type { Channel } from "@vtex/ads-core";
 import { cardStyles, renderCard } from "../components/card";
 import {
@@ -100,7 +107,7 @@ const cartKey = ({ sku, seller }: StoryCartItem) =>
 // LitElement is importable where HTMLElement doesn't exist (SSR, Node): Lit
 // falls back to a minimal shim there.
 export class VtexAdsStoryCarouselElement extends LitElement {
-  static readonly properties = {
+  static readonly properties: PropertyDeclarations = {
     publisherId: { attribute: "publisher-id" },
     sessionId: { attribute: "session-id" },
     placement: {},
