@@ -62,7 +62,8 @@ story.hydration = {
 ```
 
 In TypeScript, type it with `StoryHydration`, exported by
-`@vtex/ads-stories`, and the mapper's result with `StoryProductDetails`:
+`@vtex/ads-stories`, the mapper's result with `StoryProductDetails`, and its
+price with `StoryProductPrice`:
 
 ```ts
 import type { StoryHydration } from "@vtex/ads-stories";

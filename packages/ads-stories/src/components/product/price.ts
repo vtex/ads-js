@@ -8,7 +8,7 @@ export const DEFAULT_CURRENCY = "BRL";
  * A product's price, as plain numbers. `listPrice` is the "from" price, only
  * present when it is above `price` (the product is on sale).
  */
-export interface ProductPrice {
+export interface StoryProductPrice {
   price: number;
   listPrice?: number;
 }
@@ -31,7 +31,7 @@ function toAmount(value: unknown) {
  */
 export function readProductPrice(
   metadata: Record<string, unknown> | undefined,
-): ProductPrice | undefined {
+): StoryProductPrice | undefined {
   const regular = toAmount(metadata?.price);
   const promotional = toAmount(metadata?.promotional_price);
 

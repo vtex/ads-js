@@ -19,4 +19,4 @@ export {
   priceFormatter,
   readProductPrice,
 } from "./price";
-export type { ProductPrice } from "./price";
+export type { StoryProductPrice } from "./price";

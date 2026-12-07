@@ -4,7 +4,7 @@ import {
   type Offer,
   type ProductFetcher,
 } from "@vtex/ads-core";
-import type { ProductPrice } from "../components/product/price";
+import type { StoryProductPrice } from "../components/product/price";
 import { TAG_NAME } from "../tag-name";
 import type { StoryAd } from "../types";
 import { withTimeout } from "./with-timeout";
@@ -13,7 +13,7 @@ const DEFAULT_HYDRATION_TIMEOUT_MS = 5000;
 
 /** What the card shows of a fetched product, over the ad server's. */
 export interface StoryProductDetails {
-  price?: ProductPrice;
+  price?: StoryProductPrice;
   /** Whether the product can be bought. Missing: it isn't checked. */
   available?: boolean;
   name?: string;
@@ -40,11 +40,11 @@ function toText(value: unknown): string | undefined {
 // with the "from" price only when it is above it. A mapper may return
 // anything (a missing amount, NaN, a string): then the ad server's price
 // shows instead.
-function toShownPrice(value: unknown): ProductPrice | undefined {
+function toShownPrice(value: unknown): StoryProductPrice | undefined {
   const isAmount = (amount: unknown): amount is number =>
     typeof amount === "number" && Number.isFinite(amount) && amount >= 0;
 
-  const { price, listPrice } = (value ?? {}) as Partial<ProductPrice>;
+  const { price, listPrice } = (value ?? {}) as Partial<StoryProductPrice>;
   if (!isAmount(price)) return undefined;
   return isAmount(listPrice) && listPrice > price
     ? { price, listPrice }
