@@ -1,5 +1,13 @@
 # @vtex/ads-stories
 
+## 0.12.0
+
+### Minor Changes
+
+- 287e5a1: Tidy the public types before 1.0:
+  - Export `StoryProductPrice`, the type of `StoryProductDetails.price` (`{ price, listPrice? }`), so a custom hydration strategy can name it.
+  - `VtexAdsStoryCarouselElement.properties` is typed as Lit's `PropertyDeclarations`, so the element's types no longer list its internal state and attribute converters.
+
 ## 0.11.0
 
 ### Minor Changes
