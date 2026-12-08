@@ -14,6 +14,19 @@ It is framework-agnostic: it works on any HTML5 page, including VTEX IO,
 FastStore and non-VTEX storefronts. Load it from npm or, with no build step,
 from a CDN.
 
+:::tip[VTEX IO and FastStore]
+
+On these platforms, a ready-made integration places the element and connects
+it to the store's cart: the `vtex-ads-stories` block of the
+[`vtex.vtex-ads`](https://github.com/vtex-apps/vtex-ads) app on VTEX IO, and
+the **VTEX Ads Stories** section of
+[`@vtex/faststore-plugin-ads`](https://www.npmjs.com/package/@vtex/faststore-plugin-ads)
+on FastStore, which shows in the store's CMS once the plugin is installed.
+Their READMEs explain how to install and configure them; the rest of this guide
+is for stores that use the element directly.
+
+:::
+
 Building your own carousel, or a native app? Call the ad API directly: see
 [Ad API](./ad-api.md) for the request, the response and the events to send.
 
@@ -109,10 +122,9 @@ Replace `<version>` below with a version published on
 - Stores with a Content-Security-Policy must allow the CDN host in
   `script-src` (`https://unpkg.com` or `https://cdn.jsdelivr.net`), besides
   the hosts in [Content Security Policy](../guides/content-security-policy.md).
-- The script also exposes `window.VtexAdsStories`, with
-  `VtexAdsStoryCarouselElement`, `defineVtexAdsStoryCarousel` and `TAG_NAME`.
-  The commerce event names aren't in it: use the strings
-  `"vtex-ads-story:add-to-cart"` and `"vtex-ads-story:remove-from-cart"` (see
+- The script only registers the element: it exposes no global. For the
+  commerce events, use the strings `"vtex-ads-story:add-to-cart"` and
+  `"vtex-ads-story:remove-from-cart"` (see
   [Commerce events](./events.md#commerce-events)).
 
 ## Server-side rendering

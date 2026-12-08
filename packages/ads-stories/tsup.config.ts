@@ -86,7 +86,6 @@ export default defineConfig([
   {
     entry: { "vtex-ads-stories": "src/cdn.ts" },
     format: ["iife"],
-    globalName: "VtexAdsStories",
     // Browser builds of Lit: no Node shims for HTMLElement in the script.
     platform: "browser",
     target: "es2018",
