@@ -1,5 +1,12 @@
 # @vtex/ads-stories
 
+## 0.12.1
+
+### Patch Changes
+
+- Updated dependencies [12a4b4a]
+  - @vtex/ads-core@1.0.0
+
 ## 0.12.0
 
 ### Minor Changes
