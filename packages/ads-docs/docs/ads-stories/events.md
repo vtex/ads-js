@@ -104,6 +104,11 @@ send the impression of every card shown once the skeleton leaves, and no view.
 Each event is a `POST` with a JSON body holding `session_id` and, when set,
 `user_id`, sent with `navigator.sendBeacon` (a `fetch` with `keepalive` when
 the browser can't queue the beacon), so it isn't lost when the shopper leaves
-the page. A failed `fetch` is logged to the console and not sent again. The ad
-API also deduplicates the events by session. A store that changes the element
-takes over keeping these rules.
+the page. A failed `fetch` is logged to the console and not sent again.
+
+Each element keeps its own record of what it sent: another element showing
+the same Story, or the element created again (when a single-page app renders
+the page anew, for instance), sends its events again. The ad API counts each
+event once per session and ad, impression and view within 5 minutes and click
+within 1 hour (see [Ad API](./ad-api.md#events)). A store that changes the
+element takes over keeping these rules.

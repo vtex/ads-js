@@ -5,7 +5,7 @@ import { destinationUrl, httpUrl } from "../../utils/safe-url";
 import type { StoryAd } from "../../types";
 import type { StoryProductDetails } from "../../utils/hydrate-products";
 import { onForegroundOpen } from "./cta";
-import { readProductPrice, type ProductPrice } from "./price";
+import { readProductPrice, type StoryProductPrice } from "./price";
 
 /** What the card shows of the Story's product, with the prices formatted. */
 export interface CardProduct {
@@ -85,7 +85,7 @@ export function toCardProduct(
     return { ...base, label, isLoading: true };
   }
   const soldOut = fetched?.available === false ? labels.soldOut : undefined;
-  const shown = (amounts: ProductPrice | undefined) =>
+  const shown = (amounts: StoryProductPrice | undefined) =>
     soldOut && amounts?.price === 0 ? undefined : amounts;
   const amounts =
     shown(fetched?.price) ?? shown(readProductPrice(product.product_metadata));
