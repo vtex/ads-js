@@ -109,10 +109,9 @@ Replace `<version>` below with a version published on
 - Stores with a Content-Security-Policy must allow the CDN host in
   `script-src` (`https://unpkg.com` or `https://cdn.jsdelivr.net`), besides
   the hosts in [Content Security Policy](../guides/content-security-policy.md).
-- The script also exposes `window.VtexAdsStories`, with
-  `VtexAdsStoryCarouselElement`, `defineVtexAdsStoryCarousel` and `TAG_NAME`.
-  The commerce event names aren't in it: use the strings
-  `"vtex-ads-story:add-to-cart"` and `"vtex-ads-story:remove-from-cart"` (see
+- The script only registers the element: it exposes no global. For the
+  commerce events, use the strings `"vtex-ads-story:add-to-cart"` and
+  `"vtex-ads-story:remove-from-cart"` (see
   [Commerce events](./events.md#commerce-events)).
 
 ## Server-side rendering

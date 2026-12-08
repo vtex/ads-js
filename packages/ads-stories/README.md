@@ -3,10 +3,10 @@
 VTEX Ads Stories web component. Framework-agnostic: works on any HTML5 page,
 including VTEX IO, FastStore and non-VTEX storefronts.
 
-> Work in progress. Currently requests the placement's Stories from the ad
-> API, shows them in a carousel, whose cards open in a player at the bottom
-> right, sends their impression, view and click events, and tells the store
-> when a product is added to or removed from the cart.
+It requests the placement's Stories from the ad API, shows them in a
+carousel, whose cards open in a player at the bottom right, sends their
+impression, view and click events, and tells the store when a product is added
+to or removed from the cart.
 
 ## npm
 
