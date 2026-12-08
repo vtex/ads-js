@@ -1,5 +1,11 @@
 # @vtex/ads-core
 
+## 1.0.0
+
+### Major Changes
+
+- 12a4b4a: First stable release. The API is the same as in 0.7.0: from now on, a breaking change to it is a major release.
+
 ## 0.7.0
 
 ### Minor Changes
