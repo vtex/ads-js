@@ -14,6 +14,19 @@ It is framework-agnostic: it works on any HTML5 page, including VTEX IO,
 FastStore and non-VTEX storefronts. Load it from npm or, with no build step,
 from a CDN.
 
+:::tip[VTEX IO and FastStore]
+
+On these platforms, a ready-made integration places the element and connects
+it to the store's cart: the `vtex-ads-stories` block of the
+[`vtex.vtex-ads`](https://github.com/vtex-apps/vtex-ads) app on VTEX IO, and
+the **VTEX Ads Stories** section of
+[`@vtex/faststore-plugin-ads`](https://www.npmjs.com/package/@vtex/faststore-plugin-ads)
+on FastStore, which shows in the store's CMS once the plugin is installed.
+Their READMEs explain how to install and configure them; the rest of this guide
+is for stores that use the element directly.
+
+:::
+
 Building your own carousel, or a native app? Call the ad API directly: see
 [Ad API](./ad-api.md) for the request, the response and the events to send.
 

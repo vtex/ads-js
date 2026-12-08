@@ -8,6 +8,21 @@ carousel, whose cards open in a player at the bottom right, sends their
 impression, view and click events, and tells the store when a product is added
 to or removed from the cart.
 
+## VTEX IO and FastStore
+
+On these platforms, a ready-made integration places the element and connects
+it to the store's cart:
+
+- **VTEX IO**: the `vtex-ads-stories` block of the
+  [`vtex.vtex-ads`](https://github.com/vtex-apps/vtex-ads) app, installed with
+  the VTEX CLI.
+- **FastStore**: the **VTEX Ads Stories** section of
+  [`@vtex/faststore-plugin-ads`](https://www.npmjs.com/package/@vtex/faststore-plugin-ads),
+  which shows in the store's CMS once the plugin is installed.
+
+Their READMEs explain how to install and configure them. Other storefronts use
+the element directly, from npm or a CDN.
+
 ## npm
 
 ```bash
