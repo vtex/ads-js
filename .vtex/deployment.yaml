@@ -12,7 +12,7 @@
           nodeCommands:
             - build
             - test
-          sonarExclusions: "pnpm-lock.yaml,packages/playground/**,scripts/**,**/__tests__/**,**/coverage,node_modules/**"
+          sonarExclusions: "pnpm-lock.yaml,packages/playground/**,scripts/**,**/__tests__/**,**/*.test.*,**/*.mock.*,**/coverage,node_modules/**"
         when:
           - event: pull_request
             source: branch

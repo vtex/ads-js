@@ -18,7 +18,7 @@ export default defineConfig({
       enabled: true,
       provider: "v8",
       reporter: ["text-summary", "lcov"],
-      exclude: ["**/__tests__/**"],
+      exclude: ["**/__tests__/**", "**/*.test.*", "**/*.mock.*"],
     },
   },
 });
