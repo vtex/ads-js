@@ -55,6 +55,7 @@ import {
   type StoryCartItem,
 } from "../commerce-events";
 import { TAG_NAME } from "../tag-name";
+import { TEST_IDS } from "../test-ids";
 
 export { TAG_NAME } from "../tag-name";
 
@@ -99,6 +100,11 @@ const hydrationConverter = {
   fromAttribute: (value: string | null) =>
     value === "none" ? ("none" as const) : undefined,
 };
+
+const toMinQuantity = (minQuantity?: number) =>
+  minQuantity !== undefined && Number.isFinite(minQuantity) && minQuantity >= 1
+    ? Math.floor(minQuantity)
+    : 1;
 
 // A cart line is a SKU from a seller: the stepper counts each pair apart.
 const cartKey = ({ sku, seller }: StoryCartItem) =>
@@ -399,6 +405,7 @@ export class VtexAdsStoryCarouselElement extends LitElement {
     this.requesting = Boolean(
       this.publisherId && this.sessionId && this.placement,
     );
+    const minQuantity = toMinQuantity(this.minQuantity);
     const stories = await fetchStories(this, {
       signal: request.signal,
       timeout: this.timeout,
@@ -409,7 +416,7 @@ export class VtexAdsStoryCarouselElement extends LitElement {
     if (request.signal.aborted) return;
     this.requesting = false;
 
-    if (stories.length < Math.floor(this.minQuantity ?? 1)) {
+    if (stories.length < minQuantity) {
       this.request = undefined;
       return;
     }
@@ -713,6 +720,7 @@ export class VtexAdsStoryCarouselElement extends LitElement {
     return html`
       <div
         class="root"
+        data-testid=${TEST_IDS.root}
         ?data-loading=${loading}
         ?data-requesting=${this.requesting}
       >

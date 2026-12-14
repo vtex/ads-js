@@ -9,6 +9,7 @@ import type { StoryLabels } from "../../locales";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { icon } from "../icons";
+import { TEST_IDS } from "../../test-ids";
 
 export const STAGE_HEIGHT = css`500px`;
 const SOLO_PADDING = css`24px`;
@@ -652,7 +653,11 @@ export class CarouselController implements ReactiveController {
   ) {
     if (this.layout === "solo") {
       return html`
-        <div class="carousel" data-layout="solo">
+        <div
+          class="carousel"
+          data-testid=${TEST_IDS.carousel}
+          data-layout="solo"
+        >
           ${renderSlide(
             items[0],
             this.slide({
@@ -672,6 +677,7 @@ export class CarouselController implements ReactiveController {
     return html`
       <div
         class="carousel"
+        data-testid=${TEST_IDS.carousel}
         data-layout=${this.layout}
         role="region"
         aria-roledescription=${labels.carouselRole}

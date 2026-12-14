@@ -13,6 +13,7 @@ import {
   TAG_NAME,
   type VtexAdsStoryCarouselElement,
 } from "./story";
+import { TEST_IDS } from "../test-ids";
 import { installMediaMocks } from "../components/media/media.mock";
 import { installDialogMocks } from "../components/player/dialog.mock";
 import { mockStories, rawAdsWith, REQUIRED_ATTRIBUTES } from "./story.mock";
@@ -54,12 +55,14 @@ function deferred() {
   return { promise, resolve };
 }
 
-const root = (el: VtexAdsStoryCarouselElement) =>
-  el.shadowRoot?.querySelector(".root");
+const byTestId = (el: VtexAdsStoryCarouselElement, id: string) =>
+  el.shadowRoot?.querySelector(`[data-testid="${id}"]`);
 const skeleton = (el: VtexAdsStoryCarouselElement) =>
-  el.shadowRoot?.querySelector(".skeleton");
+  byTestId(el, TEST_IDS.skeleton);
 const carousel = (el: VtexAdsStoryCarouselElement) =>
-  el.shadowRoot?.querySelector(".carousel");
+  byTestId(el, TEST_IDS.carousel);
+const rendersNothing = (el: VtexAdsStoryCarouselElement) =>
+  el.shadowRoot?.querySelector("[data-testid]") === null;
 
 describe(`${TAG_NAME} min-quantity`, () => {
   beforeAll(() => {
@@ -92,13 +95,14 @@ describe(`${TAG_NAME} min-quantity`, () => {
     getRawAdsMock.mockResolvedValue(rawAdsWith(TWO));
     const el = await mount({ "min-quantity": "3" });
 
-    expect(root(el)).toBeNull();
+    expect(rendersNothing(el)).toBe(true);
   });
 
   it("shows the Stories when as many as min-quantity come", async () => {
     getRawAdsMock.mockResolvedValue(rawAdsWith(THREE));
     const el = await mount({ "min-quantity": "3" });
 
+    expect(rendersNothing(el)).toBe(false);
     expect(carousel(el)).not.toBeNull();
   });
 
@@ -109,7 +113,7 @@ describe(`${TAG_NAME} min-quantity`, () => {
     expect(carousel(el)).not.toBeNull();
   });
 
-  it.each(["0", "-2", "abc", "", "0.5"])(
+  it.each(["0", "-2", "abc", "", "0.5", "Infinity"])(
     "treats min-quantity=%j as 1",
     async (value) => {
       getRawAdsMock.mockResolvedValue(rawAdsWith([mockStories[0]]));
@@ -145,7 +149,7 @@ describe(`${TAG_NAME} min-quantity`, () => {
     response.resolve(rawAdsWith(TWO));
     await flushRequest(el);
 
-    expect(root(el)).toBeNull();
+    expect(rendersNothing(el)).toBe(true);
   });
 
   it("applies a new min-quantity to the next request, without requesting again", async () => {
@@ -163,7 +167,20 @@ describe(`${TAG_NAME} min-quantity`, () => {
     await flushRequest(el);
 
     expect(getRawAdsMock).toHaveBeenCalledTimes(2);
-    expect(root(el)).toBeNull();
+    expect(rendersNothing(el)).toBe(true);
+  });
+
+  it("keeps the minimum the request started with", async () => {
+    const response = deferred();
+    getRawAdsMock.mockReturnValue(response.promise);
+    const el = await mount();
+
+    el.setAttribute("min-quantity", "3");
+    response.resolve(rawAdsWith(TWO));
+    await flushRequest(el);
+
+    expect(getRawAdsMock).toHaveBeenCalledTimes(1);
+    expect(carousel(el)).not.toBeNull();
   });
 
   it("reads the minQuantity property", async () => {
@@ -177,6 +194,6 @@ describe(`${TAG_NAME} min-quantity`, () => {
     await flushRequest(el);
 
     expect(el.getAttribute("min-quantity")).toBeNull();
-    expect(root(el)).toBeNull();
+    expect(rendersNothing(el)).toBe(true);
   });
 });

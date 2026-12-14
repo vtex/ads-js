@@ -39,14 +39,14 @@ describe("VtexAdsStoryCarouselProps", () => {
     >().not.toExtend<VtexAdsStoryCarouselProps>();
   });
 
-  it("takes min-quantity as a number", () => {
+  it("rejects min-quantity as a string", () => {
     expectTypeOf({
       ...required,
       "min-quantity": "three",
     }).not.toExtend<VtexAdsStoryCarouselProps>();
   });
 
-  it("takes no-skeleton as a boolean", () => {
+  it("rejects no-skeleton as a string", () => {
     expectTypeOf({
       ...required,
       "no-skeleton": "yes",

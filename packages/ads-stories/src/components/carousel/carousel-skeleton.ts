@@ -1,6 +1,7 @@
 import { css, html } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { STAGE_HEIGHT, VISIBLE_SIDE } from "./carousel";
+import { TEST_IDS } from "../../test-ids";
 
 /**
  * While the covers and product photos load, the carousel is hidden under a
@@ -96,7 +97,12 @@ export function renderCarouselSkeleton({ done }: { done: boolean }) {
   );
 
   return html`
-    <div class="skeleton" aria-hidden="true" ?data-done=${done}>
+    <div
+      class="skeleton"
+      data-testid=${TEST_IDS.skeleton}
+      aria-hidden="true"
+      ?data-done=${done}
+    >
       ${places.map(
         (place) => html`
           <div

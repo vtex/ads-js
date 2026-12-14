@@ -13,6 +13,7 @@ import {
   TAG_NAME,
   type VtexAdsStoryCarouselElement,
 } from "./story";
+import { TEST_IDS } from "../test-ids";
 import { installMediaMocks } from "../components/media/media.mock";
 import { installDialogMocks } from "../components/player/dialog.mock";
 import { mockStories, rawAdsWith, REQUIRED_ATTRIBUTES } from "./story.mock";
@@ -54,12 +55,14 @@ function deferred() {
   return { promise, resolve };
 }
 
-const root = (el: VtexAdsStoryCarouselElement) =>
-  el.shadowRoot?.querySelector(".root");
+const byTestId = (el: VtexAdsStoryCarouselElement, id: string) =>
+  el.shadowRoot?.querySelector(`[data-testid="${id}"]`);
 const skeleton = (el: VtexAdsStoryCarouselElement) =>
-  el.shadowRoot?.querySelector(".skeleton");
+  byTestId(el, TEST_IDS.skeleton);
 const carousel = (el: VtexAdsStoryCarouselElement) =>
-  el.shadowRoot?.querySelector(".carousel");
+  byTestId(el, TEST_IDS.carousel);
+const rendersNothing = (el: VtexAdsStoryCarouselElement) =>
+  el.shadowRoot?.querySelector("[data-testid]") === null;
 
 describe(`${TAG_NAME} no-skeleton`, () => {
   beforeAll(() => {
@@ -81,6 +84,7 @@ describe(`${TAG_NAME} no-skeleton`, () => {
     const el = await mount();
 
     expect(el.noSkeleton).toBe(false);
+    expect(rendersNothing(el)).toBe(false);
     expect(skeleton(el)).not.toBeNull();
   });
 
@@ -91,7 +95,7 @@ describe(`${TAG_NAME} no-skeleton`, () => {
       const el = await mount({ "no-skeleton": value });
 
       expect(el.noSkeleton).toBe(true);
-      expect(root(el)).toBeNull();
+      expect(rendersNothing(el)).toBe(true);
     },
   );
 
@@ -120,11 +124,11 @@ describe(`${TAG_NAME} no-skeleton`, () => {
     getRawAdsMock.mockReturnValue(response.promise);
     const el = await mount({ "no-skeleton": "", "min-quantity": "3" });
 
-    expect(root(el)).toBeNull();
+    expect(rendersNothing(el)).toBe(true);
 
     response.resolve(rawAdsWith(TWO));
     await flushRequest(el);
 
-    expect(root(el)).toBeNull();
+    expect(rendersNothing(el)).toBe(true);
   });
 });
