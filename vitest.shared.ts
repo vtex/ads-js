@@ -18,7 +18,7 @@ export default defineConfig({
       enabled: true,
       provider: "v8",
       reporter: ["text-summary", "lcov"],
-      exclude: ["**/*.test.{js,jsx,ts,tsx}"],
+      exclude: ["**/__tests__/**"],
     },
   },
 });

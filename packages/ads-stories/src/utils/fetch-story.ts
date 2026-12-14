@@ -1,5 +1,5 @@
 import { getRawAds, type Channel } from "@vtex/ads-core";
-import { TAG_NAME } from "../tag-name";
+import { TAG_NAME } from "./tag-name";
 import type { StoryAd } from "../types";
 import { withTimeout } from "./with-timeout";
 

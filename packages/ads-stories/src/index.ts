@@ -15,4 +15,4 @@ export {
   type StoryAddToCartEvent,
   type StoryRemoveFromCartDetail,
   type StoryRemoveFromCartEvent,
-} from "./commerce-events";
+} from "./story/commerce-events";

@@ -53,11 +53,11 @@ import {
   addToCartEvent,
   removeFromCartEvent,
   type StoryCartItem,
-} from "../commerce-events";
-import { TAG_NAME } from "../tag-name";
+} from "./commerce-events";
+import { TAG_NAME } from "../utils/tag-name";
 import { TEST_IDS } from "../test-ids";
 
-export { TAG_NAME } from "../tag-name";
+export { TAG_NAME } from "../utils/tag-name";
 
 // The properties that make up the ad and product requests: a change to any of
 // them fetches the Story again.

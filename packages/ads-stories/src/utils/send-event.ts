@@ -1,5 +1,5 @@
 import { httpUrl } from "./safe-url";
-import { TAG_NAME } from "../tag-name";
+import { TAG_NAME } from "./tag-name";
 
 // A CORS-safelisted type: the browser sends the event without a preflight
 // request, and sendBeacon accepts it everywhere. The event host reads the
