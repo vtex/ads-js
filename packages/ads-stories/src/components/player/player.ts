@@ -20,6 +20,7 @@ import {
   type ProductCartActions,
 } from "../product";
 import type { StoryMedia } from "../../types";
+import { TEST_IDS } from "../../test-ids";
 
 /**
  * Expanded view gaps, in pixels: between the video and the nearest covers,
@@ -1172,6 +1173,7 @@ export class PlayerController implements ReactiveController {
     return html`
       <dialog
         class="player"
+        data-testid=${TEST_IDS.player}
         popover="manual"
         aria-label=${labels.player}
         ?data-expanded=${expanded}

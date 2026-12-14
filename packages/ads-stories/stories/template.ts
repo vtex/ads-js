@@ -30,6 +30,8 @@ export type ElementArgs = {
   placement: string;
   accountName?: string;
   timeout?: number;
+  minQuantity?: number;
+  noSkeleton?: boolean;
   hydrationTimeout?: number;
   lang?: string;
   currency?: string;
@@ -65,6 +67,8 @@ export const elementArgTypes: Partial<ArgTypes<ElementArgs>> = {
     description: `The Intelligent Search mock answers: ${ACCOUNTS.join(", ")}. Empty: no Intelligent Search hydration.`,
   },
   timeout: { control: "number" },
+  minQuantity: { name: "min-quantity", control: "number" },
+  noSkeleton: { name: "no-skeleton", control: "boolean" },
   hydrationTimeout: { name: "hydration-timeout", control: "number" },
   lang: { control: "text" },
   currency: { control: "text" },
@@ -100,6 +104,8 @@ export const renderElement = (
           placement=${args.placement}
           account-name=${ifDefined(args.accountName?.trim() || undefined)}
           timeout=${ifDefined(args.timeout)}
+          min-quantity=${ifDefined(args.minQuantity)}
+          ?no-skeleton=${args.noSkeleton}
           hydration-timeout=${ifDefined(args.hydrationTimeout)}
           lang=${ifDefined(args.lang)}
           currency=${ifDefined(args.currency)}

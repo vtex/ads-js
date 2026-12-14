@@ -20,6 +20,9 @@ describe("VtexAdsStoryCarouselProps", () => {
       "account-name": "store",
       channel: "app" as const,
       timeout: 5000,
+      quantity: 8,
+      "min-quantity": 3,
+      "no-skeleton": true,
     }).toExtend<VtexAdsStoryCarouselProps>();
   });
 
@@ -34,6 +37,20 @@ describe("VtexAdsStoryCarouselProps", () => {
     expectTypeOf<
       Omit<Required, "placement">
     >().not.toExtend<VtexAdsStoryCarouselProps>();
+  });
+
+  it("rejects min-quantity as a string", () => {
+    expectTypeOf({
+      ...required,
+      "min-quantity": "three",
+    }).not.toExtend<VtexAdsStoryCarouselProps>();
+  });
+
+  it("rejects no-skeleton as a string", () => {
+    expectTypeOf({
+      ...required,
+      "no-skeleton": "yes",
+    }).not.toExtend<VtexAdsStoryCarouselProps>();
   });
 
   it("rejects an unknown channel", () => {

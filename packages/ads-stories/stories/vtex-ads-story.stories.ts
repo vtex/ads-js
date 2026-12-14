@@ -261,6 +261,34 @@ export const ProductHydrationCustomStrategy: Story = {
   },
 };
 
+export const MinQuantityNotMet: Story = {
+  name: "Minimum quantity, not met",
+  args: { placement: "two_stories", minQuantity: 3 },
+  parameters: {
+    note: html`With <code>min-quantity="3"</code> and two Stories back, the
+      skeleton shows while the request runs, then nothing renders below.`,
+  },
+};
+
+export const MinQuantityMet: Story = {
+  name: "Minimum quantity, met",
+  args: { placement: "three_stories", minQuantity: 3 },
+  parameters: {
+    note: html`With <code>min-quantity="3"</code> and three Stories back, the
+      carousel shows as usual.`,
+  },
+};
+
+export const NoSkeleton: Story = {
+  name: "No skeleton",
+  args: { placement: "slow_media", noSkeleton: true },
+  parameters: {
+    note: html`With <code>no-skeleton</code>, nothing renders while the ad
+      server answers (1 s). Then the carousel's space stays blank while the
+      first Story's cover loads (2 s), and the cards show.`,
+  },
+};
+
 export const NoStory: Story = {
   args: { placement: "empty_stories" },
   parameters: {
