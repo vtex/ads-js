@@ -31,6 +31,10 @@ export interface VtexAdsStoryCarouselAttributes {
   timeout?: number;
   /** How many Stories to ask for: the carousel positions (default 8). */
   quantity?: number;
+  /** Fewest Stories to show (default 1). */
+  "min-quantity"?: number;
+  /** Hides the loading skeleton. */
+  "no-skeleton"?: boolean;
   /** Currency of the prices, ISO 4217 ("BRL"). Default BRL. */
   currency?: string;
   /** Add to cart button's text. Default in the element's language. */

@@ -116,6 +116,12 @@ export class VtexAdsStoryCarouselElement extends LitElement {
     channel: { converter: channelConverter },
     timeout: { type: Number },
     quantity: { type: Number },
+    minQuantity: { type: Number, attribute: "min-quantity" },
+    noSkeleton: {
+      type: Boolean,
+      attribute: "no-skeleton",
+      converter: booleanConverter,
+    },
     currency: {},
     labelAddToCart: { attribute: "label-add-to-cart" },
     labelViewProduct: { attribute: "label-view-product" },
@@ -156,6 +162,10 @@ export class VtexAdsStoryCarouselElement extends LitElement {
    * below 1 or not a number: the default.
    */
   declare quantity?: number;
+  /** Fewest Stories to show (default 1); with fewer, renders nothing. */
+  declare minQuantity?: number;
+  /** Hides the loading skeleton. */
+  declare noSkeleton: boolean;
   /**
    * Currency of the prices, as an ISO 4217 code ("BRL", "ARS"). Missing or
    * invalid: BRL.
@@ -317,6 +327,7 @@ export class VtexAdsStoryCarouselElement extends LitElement {
   constructor() {
     super();
     this.inactiveAutoplay = false;
+    this.noSkeleton = false;
     this.stories = [];
     this.requesting = false;
     this.mediaLoading = false;
@@ -397,6 +408,11 @@ export class VtexAdsStoryCarouselElement extends LitElement {
     // response is not shown.
     if (request.signal.aborted) return;
     this.requesting = false;
+
+    if (stories.length < Math.floor(this.minQuantity ?? 1)) {
+      this.request = undefined;
+      return;
+    }
 
     const hydration = this.activeHydration;
     if (!hydration || !stories.some((story) => story.product)) {
@@ -690,7 +706,7 @@ export class VtexAdsStoryCarouselElement extends LitElement {
     const { stories } = this;
     const index = this.carousel.active;
     const active = stories[index];
-    if (!active && !this.requesting) return nothing;
+    if (!active && (!this.requesting || this.noSkeleton)) return nothing;
 
     const loading = this.requesting || this.mediaLoading;
 
@@ -703,7 +719,9 @@ export class VtexAdsStoryCarouselElement extends LitElement {
         ${active
           ? this.carousel.render(stories, this.renderSlide, this.labels)
           : nothing}
-        ${renderCarouselSkeleton({ done: !loading })}
+        ${this.noSkeleton
+          ? nothing
+          : renderCarouselSkeleton({ done: !loading })}
       </div>
       ${active ? this.renderPlayer(active) : nothing}
     `;

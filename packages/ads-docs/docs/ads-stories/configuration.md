@@ -20,6 +20,8 @@ The element requests the placement's Stories from the VTEX Ads ad API with
 | `channel`            | No       | `site` or `app`. Other values are not sent                                                                                                                                                                                 |
 | `timeout`            | No       | Time limit for the ad request, in milliseconds. Default `2000`                                                                                                                                                             |
 | `quantity`           | No       | How many Stories to request: the carousel positions. Default `8`. Below `1` or not a number: the default                                                                                                                   |
+| `min-quantity`       | No       | The fewest Stories to show: with fewer, the element renders nothing (see [Loading and errors](#loading-and-errors)). Default `1`. Below `1` or not a number: the default. Above `quantity`, nothing ever shows             |
+| `no-skeleton`        | No       | No skeleton while the Stories load (see [Loading and errors](#loading-and-errors)). On when present without a value or `"true"`; off by default, the skeleton shows                                                        |
 | `currency`           | No       | Currency of the product prices, as an ISO 4217 code (`BRL`, `ARS`). Default `BRL`. An invalid code uses the default                                                                                                        |
 | `label-add-to-cart`  | No       | The add to cart button's text. Missing or blank: the default in the element's language (see [Language](#language))                                                                                                         |
 | `label-view-product` | No       | The view product button's text. Missing or blank: the default in the element's language                                                                                                                                    |
@@ -37,18 +39,28 @@ loads, whichever comes first (up to 3 seconds), the element shows a skeleton
 of the carousel. The videos start, from the beginning, when the skeleton
 leaves.
 
+With `no-skeleton`, nothing renders while the request is pending. Once the
+Stories arrive, the carousel's space stays blank until the first Story's
+cover or video loads, then the cards show. With a `min-quantity` above `1`,
+the placement is more often left empty after the request, so a skeleton
+shows and then goes away: `no-skeleton` avoids that, and reserves the space
+only once the Stories are known to show.
+
 It renders nothing when a required attribute is missing, when the request
-fails or takes longer than `timeout`, or when the placement has no Story. A
-failed request (other than one that took longer than `timeout`) is logged to
-the console, so it can be told apart from a placement with no Story.
+fails or takes longer than `timeout`, when the placement has no Story, or
+when fewer Stories than `min-quantity` come back: no carousel and no empty
+space. A failed request (other than one that took longer than `timeout`) is
+logged to the console, so it can be told apart from a placement with no
+Story.
 
 ## Changing attributes
 
 Changing any attribute requests the Stories again, except `timeout`,
-`hydration-timeout`, `inactive-autoplay`, `slide-duration`, `currency`,
-`label-add-to-cart`, `label-view-product`, `label-unavailable` and
-`label-sold-out`. A new time limit applies to the next request, and a new
-`slide-duration` starts the highlighted Story's time over.
+`min-quantity`, `no-skeleton`, `hydration-timeout`, `inactive-autoplay`,
+`slide-duration`, `currency`, `label-add-to-cart`, `label-view-product`,
+`label-unavailable` and `label-sold-out`. A new time limit or `min-quantity`
+applies to the next request, and a new `slide-duration` starts the
+highlighted Story's time over.
 
 ## Language
 
