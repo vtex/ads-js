@@ -8,6 +8,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       name: "react",
+      passWithNoTests: true,
       coverage: { include: ["src/**/*.{js,jsx,ts,tsx}"] },
     },
   }),
