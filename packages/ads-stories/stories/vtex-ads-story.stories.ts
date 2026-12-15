@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html } from "lit";
 import type { StoryHydration } from "../src";
 import { REDUCED_MOTION } from "../src/components/media";
-import { mockStories } from "../src/story/story.mock";
+import { mockStories } from "../src/story/__tests__/story.mock";
 import { elementArgTypes, renderElement, type ElementArgs } from "./template";
 
 const meta: Meta<ElementArgs> = {

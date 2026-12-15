@@ -1,10 +1,14 @@
 {
   "name": "@vtex/ads-core",
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "files": [
-    "dist",
+    "dist/esm",
+    "dist/cjs",
     "src",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.mock.*",
     "README.md",
     "CHANGELOG.md"
   ],

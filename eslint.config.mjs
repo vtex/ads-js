@@ -4,6 +4,7 @@ import tseslint from "typescript-eslint";
 import { defineConfig } from "eslint/config";
 import prettierPlugin from "eslint-plugin-prettier";
 import gitignore from "eslint-config-flat-gitignore";
+import checkFile from "eslint-plugin-check-file";
 
 export default defineConfig([
   gitignore({
@@ -24,6 +25,19 @@ export default defineConfig([
     },
   },
   tseslint.configs.recommended,
+  {
+    files: ["packages/{core,react,ads-stories}/src/**/*.{js,jsx,ts,tsx}"],
+    plugins: { "check-file": checkFile },
+    rules: {
+      "check-file/folder-match-with-fex": [
+        "error",
+        {
+          "*.test.{js,jsx,ts,tsx}": "**/__tests__/",
+          "*.mock.{js,jsx,ts,tsx}": "**/__tests__/",
+        },
+      ],
+    },
+  },
   {
     rules: {
       "max-len": [

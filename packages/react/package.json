@@ -1,7 +1,7 @@
 {
   "name": "@vtex/ads-react",
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "dist/cjs/index.cjs",
   "module": "dist/esm/index.js",
   "types": "dist/esm/index.d.ts",
@@ -13,8 +13,12 @@
     }
   },
   "files": [
-    "dist",
+    "dist/esm",
+    "dist/cjs",
     "src",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.mock.*",
     "README.md",
     "CHANGELOG.md"
   ],

@@ -5,7 +5,7 @@ import {
   type ProductFetcher,
 } from "@vtex/ads-core";
 import type { StoryProductPrice } from "../components/product/price";
-import { TAG_NAME } from "../tag-name";
+import { TAG_NAME } from "./tag-name";
 import type { StoryAd } from "../types";
 import { withTimeout } from "./with-timeout";
 

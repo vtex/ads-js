@@ -16,7 +16,10 @@
  */
 import { delay, http, HttpResponse, passthrough } from "msw";
 import type { StoryAdDetail } from "@vtex/ads-core";
-import { MOCK_EVENTS_BASE, mockStories } from "../src/story/story.mock";
+import {
+  MOCK_EVENTS_BASE,
+  mockStories,
+} from "../src/story/__tests__/story.mock";
 
 const AD_SERVER = "https://newtail-media.newtail.com.br/v1/rma/*";
 

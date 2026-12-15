@@ -1,7 +1,7 @@
 {
   "name": "@vtex/ads-stories",
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "VTEX Ads Stories web component",
   "main": "dist/cjs/index.cjs",
   "types": "dist/esm/index.d.ts",
@@ -43,8 +43,9 @@
   "files": [
     "dist",
     "src",
-    "!src/**/*.test.ts",
-    "!src/**/*.mock.ts",
+    "!src/**/__tests__",
+    "!src/**/*.test.*",
+    "!src/**/*.mock.*",
     "README.md",
     "CHANGELOG.md"
   ],
