@@ -13,7 +13,8 @@
     }
   },
   "files": [
-    "dist",
+    "dist/esm",
+    "dist/cjs",
     "src",
     "!src/**/__tests__",
     "!src/**/*.test.*",

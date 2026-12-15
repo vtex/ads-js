@@ -3,7 +3,8 @@
   "type": "module",
   "version": "1.0.0",
   "files": [
-    "dist",
+    "dist/esm",
+    "dist/cjs",
     "src",
     "!src/**/__tests__",
     "!src/**/*.test.*",
