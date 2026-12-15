@@ -1,5 +1,13 @@
 # @vtex/ads-react
 
+## 1.0.1
+
+### Patch Changes
+
+- ace5ef4: The published package no longer includes the test files, nor files that `tsc --watch` left in `dist` outside `dist/esm` and `dist/cjs`.
+- Updated dependencies [ace5ef4]
+  - @vtex/ads-core@1.0.1
+
 ## 1.0.0
 
 ### Major Changes
