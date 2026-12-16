@@ -1,6 +1,6 @@
 import { css, html } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
-import { STAGE_HEIGHT, VISIBLE_SIDE } from "./carousel";
+import { VISIBLE_SIDE } from "./carousel";
 import { TEST_IDS } from "../../test-ids";
 
 /**
@@ -14,7 +14,7 @@ export const carouselSkeletonStyles = css`
   }
 
   .root[data-requesting] {
-    height: ${STAGE_HEIGHT};
+    height: var(--_card-height);
   }
 
   .root[data-loading] .carousel {
@@ -45,10 +45,10 @@ export const carouselSkeletonStyles = css`
     position: absolute;
     top: 0;
     left: 50%;
-    width: calc(${STAGE_HEIGHT} * 9 / 16);
+    width: var(--_card-width);
     height: 100%;
-    margin-left: calc(${STAGE_HEIGHT} * 9 / -32);
-    transform: translateX(calc(var(--place) * (100% + 8px))) scale(0.9);
+    margin-left: calc(var(--_card-width) / -2);
+    transform: translateX(calc(var(--place) * (100% + var(--_gap)))) scale(0.9);
   }
 
   .skeleton-slide[data-active] {

@@ -6,8 +6,9 @@ sidebar_position: 3
 
 ## Carousel
 
-The element requests up to `quantity` Stories and lays them out in a 500px tall
-band as wide as its parent:
+The element requests up to `quantity` Stories and lays them out in a band as
+tall as a card (500px by default; see
+[Customization](./configuration.md#customization)) and as wide as its parent:
 
 - **One Story**: the card is centered over a background. On screens 576px wide
   or less, the card shows alone, without the background.

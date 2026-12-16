@@ -12,6 +12,9 @@ const VARIABLES = {
   "--vtex-ads-story-color-accent": "color",
   "--vtex-ads-story-color-accent-contrast": "color",
   "--vtex-ads-story-radius": "text",
+  "--vtex-ads-story-card-width": "text",
+  "--vtex-ads-story-card-height": "text",
+  "--vtex-ads-story-gap": "text",
 } as const;
 
 type Variable = keyof typeof VARIABLES;
@@ -100,5 +103,25 @@ export const SoldOut: Story = {
     note: html`The second Story's product is out of stock (after the 2 s
       Intelligent Search mock): open it in the player to see the disabled add to
       cart in <code>--vtex-ads-story-color-muted</code>.`,
+  },
+};
+
+export const CardSize: Story = {
+  name: "Card size",
+  args: {
+    "--vtex-ads-story-card-width": "216px",
+    "--vtex-ads-story-card-height": "384px",
+    "--vtex-ads-story-gap": "24px",
+  },
+  parameters: {
+    note: html`Cards 216px wide and 384px tall (9:16, like the media), with
+      <code>--vtex-ads-story-gap</code> adding 24px between them instead of the
+      default 8px. The cards beside the highlighted one are 90% of its size, so
+      the space you see is a bit more than the gap. The carousel is as tall as
+      the card, and the skeleton takes the same size and gap. Set only
+      <code>--vtex-ads-story-card-height</code> and the width follows at 9:16; a
+      width and height in another ratio crop the media. Switch the placement to
+      <code>two_stories</code> or <code>home_stories</code> (one Story) to see
+      the other layouts.`,
   },
 };

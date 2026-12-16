@@ -12,13 +12,13 @@ import {
 import type { StoryMedia } from "../../types";
 
 export const cardStyles = css`
-  /* 9:16 at the height its container gives it (--card-height, default
-     500px). */
+  /* The carousel's card size (--_card-height and --_card-width), unless its
+     layout gives it another (--card-height and --card-width). */
   .card {
     position: relative;
     box-sizing: border-box;
-    width: calc(var(--card-height, 500px) * 9 / 16);
-    height: var(--card-height, 500px);
+    width: var(--card-width, var(--_card-width));
+    height: var(--card-height, var(--_card-height));
     overflow: hidden;
     border-radius: var(--vtex-ads-story-radius, 20px);
     background: #000;
@@ -185,14 +185,14 @@ function renderSoundButton(video: VideoController, options: CardOptions) {
 }
 
 /**
- * A 9:16 card with the Story cover and, with a media_url, the video looping
- * muted over it (see renderMedia), or a notice that it is unavailable if it
- * can't load. A button with a play icon in the middle (not over the notice)
- * covers the card, and a sound button shows while the video plays. With a
- * product, its pill sits at the bottom (see renderProduct); with a link
- * destination, the call to action does (see renderCta). The sound, product
- * and call to action are beside the card's button, not inside it: a button
- * can't contain another.
+ * A card (9:16 by default) with the Story cover and, with a media_url, the
+ * video looping muted over it (see renderMedia), or a notice that it is
+ * unavailable if it can't load. A button with a play icon in the middle (not
+ * over the notice) covers the card, and a sound button shows while the video
+ * plays. With a product, its pill sits at the bottom (see renderProduct);
+ * with a link destination, the call to action does (see renderCta). The
+ * sound, product and call to action are beside the card's button, not inside
+ * it: a button can't contain another.
  */
 export function renderCard(
   story: StoryMedia,

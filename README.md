@@ -8,8 +8,9 @@
 </div>
 
 <!-- prettier-ignore-start -->
-[![NPM ads-core](https://img.shields.io/npm/v/@vtex/ads-core?label=ads-core%20npm)](https://ad-server.vtex.systems/swagger-ui/)
-[![NPM ads-react](https://img.shields.io/npm/v/@vtex/ads-react?label=ads-core%20npm)](https://ad-server.vtex.systems/swagger-ui/)
+[![npm @vtex/ads-core](https://img.shields.io/npm/v/@vtex/ads-core?label=npm%20%40vtex%2Fads-core)](https://www.npmjs.com/package/@vtex/ads-core)
+[![npm @vtex/ads-react](https://img.shields.io/npm/v/@vtex/ads-react?label=npm%20%40vtex%2Fads-react)](https://www.npmjs.com/package/@vtex/ads-react)
+[![npm @vtex/ads-stories](https://img.shields.io/npm/v/@vtex/ads-stories?label=npm%20%40vtex%2Fads-stories)](https://www.npmjs.com/package/@vtex/ads-stories)
 [![CI](https://github.com/vtex/ads-js/actions/workflows/ci.yml/badge.svg)](https://github.com/vtex/ads-js/actions/workflows/ci.yml)
 [![Documentation](https://img.shields.io/badge/documentation-blue)](https://vtex.github.io/ads-js/)
 <!-- prettier-ignore-end -->

@@ -11,7 +11,6 @@ import { styleMap } from "lit/directives/style-map.js";
 import { icon } from "../icons";
 import { TEST_IDS } from "../../test-ids";
 
-export const STAGE_HEIGHT = css`500px`;
 const SOLO_PADDING = css`24px`;
 
 export const AUTO_ADVANCE_MS = 5000;
@@ -64,21 +63,33 @@ export type CarouselLayout = "solo" | "pair" | "rolling";
  * parent. The store sets the width on its own container.
  *
  * Solo: the card sits centered over a solid background with room around it:
- * the card shrinks to fit the padding and gets a soft shadow. On narrow
- * screens (576px or less) there is no room for it: the card shows alone at
- * full height.
+ * the card shrinks to fit the padding (its width by 9/16 of what its height
+ * loses) and gets a soft shadow. On narrow screens (576px or less) there is
+ * no room for it: the card shows alone at full size.
  *
  * Pair and rolling: the highlighted card is full size, the others smaller
  * (0.9) and dimmed.
+ *
+ * The card's size and the space between cards come from the store's CSS
+ * variables, with these defaults: 500px tall, 9:16 wide at that height (also
+ * when the store sets only the height), 8px apart. The skeleton uses them too.
  */
 export const carouselStyles = css`
+  :host {
+    --_card-height: var(--vtex-ads-story-card-height, 500px);
+    --_card-width: var(
+      --vtex-ads-story-card-width,
+      calc(var(--_card-height) * 9 / 16)
+    );
+    --_gap: var(--vtex-ads-story-gap, 8px);
+  }
+
   .carousel {
     position: relative;
     box-sizing: border-box;
     display: grid;
-    height: ${STAGE_HEIGHT};
+    height: var(--_card-height);
     place-items: center;
-    --card-height: ${STAGE_HEIGHT};
     user-select: none;
   }
 
@@ -86,7 +97,8 @@ export const carouselStyles = css`
     padding: ${SOLO_PADDING};
     border-radius: var(--vtex-ads-story-radius, 20px);
     background: var(--vtex-ads-story-color-surface, #fafafa);
-    --card-height: calc(${STAGE_HEIGHT} - 2 * ${SOLO_PADDING});
+    --card-height: calc(var(--_card-height) - 2 * ${SOLO_PADDING});
+    --card-width: calc(var(--_card-width) - 2 * ${SOLO_PADDING} * 9 / 16);
   }
 
   .carousel[data-layout="solo"] .card {
@@ -107,9 +119,9 @@ export const carouselStyles = css`
     position: absolute;
     top: 0;
     left: 50%;
-    width: calc(${STAGE_HEIGHT} * 9 / 16);
+    width: var(--_card-width);
     height: 100%;
-    margin-left: calc(${STAGE_HEIGHT} * 9 / -32);
+    margin-left: calc(var(--_card-width) / -2);
     opacity: 0.5;
     transition:
       transform var(--duration) var(--ease),
@@ -123,12 +135,12 @@ export const carouselStyles = css`
 
   /* Pair: --side is -1 for the first card, 1 for the second. The highlighted
      card sits 47.5% of its width off center, the other (scaled to 0.9)
-     52.5%, so the gap between them stays 8px. */
+     52.5%, and each half the gap farther out. */
   .carousel[data-layout="pair"] .slide {
     --side: 1;
     --offset: 52.5%;
     --scale: 0.9;
-    transform: translateX(calc(var(--side) * (var(--offset) + 4px)))
+    transform: translateX(calc(var(--side) * (var(--offset) + var(--_gap) / 2)))
       scale(var(--scale));
   }
 
@@ -142,9 +154,10 @@ export const carouselStyles = css`
   }
 
   /* Rolling: --place is the slide's distance from the highlighted one, in
-     cards, 8px apart. A hidden slide fades out, then stops being visible. */
+     cards, the gap apart. A hidden slide fades out, then stops being
+     visible. */
   .carousel[data-layout="rolling"] .slide {
-    transform: translateX(calc(var(--place) * (100% + 8px))) scale(0.9);
+    transform: translateX(calc(var(--place) * (100% + var(--_gap)))) scale(0.9);
   }
 
   .carousel[data-layout="rolling"] .slide[data-active] {
@@ -212,7 +225,9 @@ export const carouselStyles = css`
     .carousel[data-layout="solo"] {
       padding: 0;
       background: none;
-      --card-height: ${STAGE_HEIGHT};
+      /* initial drops the solo size: the card takes the full one. */
+      --card-height: initial;
+      --card-width: initial;
     }
 
     .carousel[data-layout="solo"] .card {
