@@ -105,6 +105,8 @@ vtex-ads-story-carousel {
   --vtex-ads-story-color-accent: #1b75a8;
   --vtex-ads-story-color-accent-contrast: #fff;
   --vtex-ads-story-radius: 20px;
+  --vtex-ads-story-card-height: 500px;
+  --vtex-ads-story-gap: 8px;
 }
 ```
 
@@ -117,5 +119,8 @@ vtex-ads-story-carousel {
 | `--vtex-ads-story-color-accent`          | `#1b75a8`                                                            | The product panel's buttons                                                                                                                                                                                                                                                                                                                                             |
 | `--vtex-ads-story-color-accent-contrast` | `#fff`                                                               | Text on the add to cart button                                                                                                                                                                                                                                                                                                                                          |
 | `--vtex-ads-story-radius`                | `20px` on the cards, `16px` on the pills, fully round on the buttons | The cards, the background behind a single Story, the covers beside the expanded video, the player's dim overlay, the product and call to action pills, the product thumbnail (the pill's radius minus 8px), the panel's buttons including the quantity stepper's, and the video's retry button; `0px` makes them square. The round icon buttons on the video stay round |
+| `--vtex-ads-story-card-height`           | `500px`                                                              | The cards' height, and the carousel's. To resize the cards, set only this one: the width follows at 9:16, the media's ratio                                                                                                                                                                                                                                             |
+| `--vtex-ads-story-card-width`            | 9:16 of the card's height                                            | The cards' width. Set it only for a ratio other than 9:16, which crops the media                                                                                                                                                                                                                                                                                        |
+| `--vtex-ads-story-gap`                   | `8px`                                                                | The space between the cards                                                                                                                                                                                                                                                                                                                                             |
 
 Text over the video stays white: it sits on the video, not on a store color.
