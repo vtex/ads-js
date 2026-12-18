@@ -326,7 +326,7 @@ export class VtexAdsStoryCarouselElement extends LitElement {
   // they rendered.
   private readonly events = new StoryEventsController(this, {
     identity: () => ({ sessionId: this.sessionId, userId: this.userId }),
-    impressionTargets: () => this.impressionTargets(),
+    impressions: () => this.impressions(),
     viewTargets: () => this.viewTargets(),
   });
 
@@ -464,8 +464,8 @@ export class VtexAdsStoryCarouselElement extends LitElement {
 
   /**
    * Shows the cards once the first Story's cover or video is ready: whichever
-   * loads first, or once both failed. Only then do the cards count for the
-   * impressions and do their videos play, from the start.
+   * loads first, or once both failed. Only then do the Stories count for
+   * their impressions and do the videos play, from the start.
    */
   private async waitForFirstMedia(stories: StoryAd[]) {
     this.mediaWait?.abort();
@@ -497,44 +497,35 @@ export class VtexAdsStoryCarouselElement extends LitElement {
   }
 
   /**
-   * Where each Story can be seen: the cards on screen (not the hidden ones
-   * kept for the slide in) and the open player's card, with whether their
-   * video plays. None while the skeleton covers the cards. Behind the
-   * expanded player, a modal over the page, the cards are covered.
+   * The Stories that count for their impression: all of them once the
+   * skeleton leaves, the cards off screen too.
    */
-  private *shownCards(): Generator<
-    readonly [card: Element, story: StoryAd, playing: boolean]
-  > {
+  private *impressions(): Generator<StoryAd> {
+    if (!this.mediaLoading) yield* this.stories;
+  }
+
+  /**
+   * Where each Story is being watched: the cards on screen (not the hidden
+   * ones kept for the slide in) and the open player's card, while their
+   * video plays. A card showing only its cover doesn't count. None while the
+   * skeleton covers the cards. Behind the expanded player, a modal over the
+   * page, the cards are covered.
+   */
+  private *viewTargets(): Generator<StoryTarget> {
     const { stories } = this;
     if (this.mediaLoading) return;
 
     if (!this.player.isExpanded) {
       for (const [card, { key, index }] of this.carousel.visibleCards()) {
         const story = stories[index];
-        const playing = this.cardVideos.get(key)?.playing ?? false;
-        if (story) yield [card, story, playing];
+        if (story && this.cardVideos.get(key)?.playing) yield [card, story];
       }
     }
 
     const stageCard = this.player.stageCard;
     const active = stories[this.carousel.active];
-    if (stageCard && active) {
-      yield [stageCard, active, this.player.video.playing];
-    }
-  }
-
-  /** Where each Story counts for its impression: every card shown. */
-  private *impressionTargets(): Generator<StoryTarget> {
-    for (const [card, story] of this.shownCards()) yield [card, story];
-  }
-
-  /**
-   * Where each Story is being watched: the cards shown, while their video
-   * plays. A card showing only its cover doesn't count.
-   */
-  private *viewTargets(): Generator<StoryTarget> {
-    for (const [card, story, playing] of this.shownCards()) {
-      if (playing) yield [card, story];
+    if (stageCard && active && this.player.video.playing) {
+      yield [stageCard, active];
     }
   }
 

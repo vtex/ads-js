@@ -2,7 +2,6 @@ import type { ReactiveController, ReactiveControllerHost } from "lit";
 import type { StoryAd } from "../../types";
 import { sendEvent, type EventIdentity } from "../../utils/send-event";
 
-export const IMPRESSION_THRESHOLD = 0.3;
 export const VIEW_THRESHOLD = 0.5;
 export const VIEW_DURATION_MS = 2000;
 
@@ -14,7 +13,7 @@ const URL_FIELD = {
   click: "click_url",
 } as const satisfies Record<EventKind, keyof StoryAd>;
 
-/** An element that shows a Story, watched for its impression or view. */
+/** An element that shows a Story, watched for its view. */
 export type StoryTarget = readonly [element: Element, story: StoryAd];
 
 export interface StoryEventsOptions {
@@ -24,10 +23,10 @@ export interface StoryEventsOptions {
    */
   identity: () => Partial<EventIdentity>;
   /**
-   * The elements on which the shopper can see a Story right now, read after
-   * every render of the host.
+   * The Stories whose impression goes out after every render of the host, on
+   * screen or not.
    */
-  impressionTargets: () => Iterable<StoryTarget>;
+  impressions: () => Iterable<StoryAd>;
   /**
    * The elements on which a Story can be watched right now, read after every
    * render of the host. An element left out stops counting toward its view.
@@ -44,7 +43,7 @@ interface Watched {
 
 /** The elements watched for one event, and the observer watching them. */
 interface Watcher {
-  kind: "impression" | "view";
+  kind: "view";
   observer: IntersectionObserver;
   watched: Map<Element, Watched>;
 }
@@ -53,16 +52,15 @@ interface Watcher {
  * Sends a Story's impression, view and click URLs, each at most once per
  * Story and session (the ad API's `session_id`):
  *
- * - impression: when one of its elements (see `impressionTargets`) has at
- *   least 30% on screen;
+ * - impression: after a render of the host, for each Story in `impressions`,
+ *   on screen or not;
  * - view: when one of its elements (see `viewTargets`) has stayed at least
  *   50% on screen for 2 continuous seconds, with the page visible;
  * - click: on the first touch on the Story (click()).
  *
- * Without IntersectionObserver, nothing tells what is on screen: every
- * element in `impressionTargets` sends its impression, and no view is sent.
- * Leaving the page stops the views counting; nothing sent is sent again on
- * return.
+ * Without IntersectionObserver, nothing tells what is on screen: no view is
+ * sent. Leaving the page stops the views counting; nothing sent is sent
+ * again on return.
  */
 export class StoryEventsController implements ReactiveController {
   private readonly sent: Record<EventKind, Set<string>> = {
@@ -72,7 +70,6 @@ export class StoryEventsController implements ReactiveController {
   };
 
   private connected = false;
-  private impressions?: Watcher;
   private views?: Watcher;
 
   constructor(
@@ -85,7 +82,6 @@ export class StoryEventsController implements ReactiveController {
   hostConnected() {
     this.connected = true;
     if (typeof IntersectionObserver === "function") {
-      this.impressions = this.watcher("impression", IMPRESSION_THRESHOLD);
       this.views = this.watcher("view", VIEW_THRESHOLD);
     }
     globalThis.document?.addEventListener(
@@ -104,14 +100,13 @@ export class StoryEventsController implements ReactiveController {
       "visibilitychange",
       this.onVisibilityChange,
     );
-    for (const watcher of [this.impressions, this.views]) {
+    for (const watcher of [this.views]) {
       watcher?.observer.disconnect();
       for (const watched of watcher?.watched.values() ?? []) {
         clearTimeout(watched.timer);
       }
       watcher?.watched.clear();
     }
-    this.impressions = undefined;
     this.views = undefined;
   }
 
@@ -153,9 +148,7 @@ export class StoryEventsController implements ReactiveController {
 
           target.visible =
             entry.isIntersecting && entry.intersectionRatio >= threshold;
-          if (kind === "impression") {
-            if (target.visible) this.sendWatched(watcher, target.story);
-          } else if (target.visible) this.startTimer(target);
+          if (target.visible) this.startTimer(target);
           else this.stopTimer(target);
         }
       },
@@ -166,11 +159,8 @@ export class StoryEventsController implements ReactiveController {
   }
 
   private syncTargets() {
-    const impressionTargets = this.options.impressionTargets();
-    if (this.impressions) {
-      this.sync(this.impressions, impressionTargets);
-    } else {
-      for (const [, story] of impressionTargets) this.send("impression", story);
+    for (const story of this.options.impressions()) {
+      this.send("impression", story);
     }
     this.sync(this.views, this.options.viewTargets());
   }

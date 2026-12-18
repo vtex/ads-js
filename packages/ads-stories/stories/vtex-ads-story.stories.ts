@@ -57,10 +57,11 @@ export const BelowTheFold: Story = {
   args: { placement: "four_stories" },
   parameters: {
     spacer: true,
-    note: html`Scroll down to the carousel: each Story's impression goes out
-      once 30% of its card is on screen, not when the carousel renders. Filter
-      the Network tab by <code>impression</code> to see them. Cards hidden at
-      the ends send theirs when they slide in.`,
+    note: html`Every Story's impression goes out as soon as the carousel
+      renders, before you scroll to it, the cards hidden at the ends included.
+      Filter the Network tab by <code>impression</code> to see them. The views
+      wait until you scroll down: half of a playing card on screen for 2
+      seconds.`,
   },
 };
 

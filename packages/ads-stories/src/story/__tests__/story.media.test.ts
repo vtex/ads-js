@@ -14,11 +14,7 @@ import {
   type VtexAdsStoryCarouselElement,
 } from "../story";
 import { AUTO_ADVANCE_MS } from "../../components/carousel";
-import {
-  installIntersectionObserverMock,
-  intersectAll,
-  observed,
-} from "../../components/events/__tests__/intersection-observer.mock";
+import { installIntersectionObserverMock } from "../../components/events/__tests__/intersection-observer.mock";
 import { installMediaMocks } from "../../components/media/__tests__/media.mock";
 import { installDialogMocks } from "../../components/player/__tests__/dialog.mock";
 import {
@@ -190,13 +186,10 @@ describe(`${TAG_NAME} media loading`, () => {
 
   it("sends the impressions only once the skeleton leaves", async () => {
     const el = await mount();
-    intersectAll();
-    expect(observed()).toEqual([]);
     expect(impressions()).toEqual([]);
 
     decodeAll();
     await settle(el);
-    intersectAll();
 
     expect(impressions()).toEqual([mockStories[0].impression_url]);
   });
@@ -303,7 +296,6 @@ describe(`${TAG_NAME} media loading`, () => {
     const el = await mount();
 
     expect(root(el)?.hasAttribute("data-loading")).toBe(false);
-    intersectAll();
     expect(impressions()).toEqual([mockStories[0].impression_url]);
   });
 
