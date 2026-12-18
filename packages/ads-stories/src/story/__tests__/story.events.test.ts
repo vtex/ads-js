@@ -178,6 +178,16 @@ describe(`${TAG_NAME} events`, () => {
       expect(beaconedOf("impression")).toHaveLength(4);
     });
 
+    it("sends only the new Story's impression when a later request adds one", async () => {
+      const el = await mount([story1, story2]);
+
+      getRawAdsMock.mockResolvedValue(rawAdsWith([story1, story2, story3]));
+      el.setAttribute("quantity", "3");
+      await flushRequest(el);
+
+      expect(beaconedOf("impression")).toEqual(allImpressions);
+    });
+
     it("sends nothing without Stories", async () => {
       await mount([]);
 

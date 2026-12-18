@@ -43,7 +43,6 @@ interface Watched {
 
 /** The elements watched for one event, and the observer watching them. */
 interface Watcher {
-  kind: "view";
   observer: IntersectionObserver;
   watched: Map<Element, Watched>;
 }
@@ -82,7 +81,7 @@ export class StoryEventsController implements ReactiveController {
   hostConnected() {
     this.connected = true;
     if (typeof IntersectionObserver === "function") {
-      this.views = this.watcher("view", VIEW_THRESHOLD);
+      this.views = this.watcher(VIEW_THRESHOLD);
     }
     globalThis.document?.addEventListener(
       "visibilitychange",
@@ -100,12 +99,12 @@ export class StoryEventsController implements ReactiveController {
       "visibilitychange",
       this.onVisibilityChange,
     );
-    for (const watcher of [this.views]) {
-      watcher?.observer.disconnect();
-      for (const watched of watcher?.watched.values() ?? []) {
+    if (this.views) {
+      this.views.observer.disconnect();
+      for (const watched of this.views.watched.values()) {
         clearTimeout(watched.timer);
       }
-      watcher?.watched.clear();
+      this.views.watched.clear();
     }
     this.views = undefined;
   }
@@ -138,7 +137,7 @@ export class StoryEventsController implements ReactiveController {
     }
   }
 
-  private watcher(kind: Watcher["kind"], threshold: number): Watcher {
+  private watcher(threshold: number): Watcher {
     const watched = new Map<Element, Watched>();
     const observer = new IntersectionObserver(
       (entries) => {
@@ -154,8 +153,7 @@ export class StoryEventsController implements ReactiveController {
       },
       { threshold },
     );
-    const watcher: Watcher = { kind, observer, watched };
-    return watcher;
+    return { observer, watched };
   }
 
   private syncTargets() {
@@ -172,7 +170,7 @@ export class StoryEventsController implements ReactiveController {
 
     const current = new Map<Element, StoryAd>();
     for (const [element, story] of targets) {
-      if (!this.wasSent(watcher.kind, story)) current.set(element, story);
+      if (!this.wasSent("view", story)) current.set(element, story);
     }
 
     for (const [element, watched] of watcher.watched) {
@@ -212,8 +210,8 @@ export class StoryEventsController implements ReactiveController {
 
   // Once sent, the Story's other elements no longer need watching.
   private sendWatched(watcher: Watcher, story: StoryAd) {
-    this.send(watcher.kind, story);
-    if (!this.wasSent(watcher.kind, story)) return;
+    this.send("view", story);
+    if (!this.wasSent("view", story)) return;
 
     for (const [element, watched] of watcher.watched) {
       if (watched.story.ad_id === story.ad_id) {
