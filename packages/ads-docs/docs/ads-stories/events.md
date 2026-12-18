@@ -84,10 +84,10 @@ once per Story and `session-id`. The store doesn't need to send them (a store
 that calls the ad API without the element sends them itself: see
 [Ad API](./ad-api.md#events)):
 
-- **Impression**: for every Story the carousel renders, as soon as the
-  skeleton leaves, like the banners' impressions. It doesn't wait for the card
-  to be on screen: the cards below the fold, or hidden at the ends of the
-  carousel, send theirs too. Nothing is sent while the skeleton is up.
+- **Impression**: for every Story in the carousel, as soon as the skeleton
+  leaves, like the banners' impressions. It doesn't wait for the card to be on
+  screen: the cards below the fold, or hidden at the ends of the carousel,
+  send theirs too. Nothing is sent while the skeleton is up.
 - **View**: when a card's video, or the open player's, plays for 2 continuous
   seconds while at least 50% of it is on screen, with the page visible. A card
   showing only its cover, or a paused video, doesn't count, and cards behind

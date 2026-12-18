@@ -13,6 +13,7 @@ import {
   TAG_NAME,
   type VtexAdsStoryCarouselElement,
 } from "../story";
+import { RENDERED_SIDE } from "../../components/carousel";
 import { VIEW_DURATION_MS, VIEW_THRESHOLD } from "../../components/events";
 import {
   installIntersectionObserverMock,
@@ -122,6 +123,26 @@ describe(`${TAG_NAME} events`, () => {
         el.shadowRoot?.querySelectorAll(".slide[data-hidden]").length,
       ).toBeGreaterThan(0);
       expect(beaconedOf("impression")).toEqual(allImpressions);
+    });
+
+    it("includes the Stories without a card on the page", async () => {
+      // More Stories than the rolling layout keeps on the page.
+      const many = Array.from({ length: 2 * RENDERED_SIDE + 2 }, (_, i) => ({
+        ...story1,
+        ad_id: `many-${i}`,
+        impression_url: `${story1.impression_url}-many-${i}`,
+      }));
+      const el = await mount(many, {
+        ...REQUIRED_ATTRIBUTES,
+        quantity: String(many.length),
+      });
+
+      expect(el.shadowRoot?.querySelectorAll(".slide").length).toBeLessThan(
+        many.length,
+      );
+      expect(beaconedOf("impression")).toEqual(
+        many.map((story) => story.impression_url),
+      );
     });
 
     it("sends each one once, whatever the carousel or the player do", async () => {

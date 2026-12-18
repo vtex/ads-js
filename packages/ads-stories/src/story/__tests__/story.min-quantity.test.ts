@@ -96,6 +96,7 @@ describe(`${TAG_NAME} min-quantity`, () => {
     const el = await mount({ "min-quantity": "3" });
 
     expect(rendersNothing(el)).toBe(true);
+    expect(navigator.sendBeacon).not.toHaveBeenCalled();
   });
 
   it("shows the Stories when as many as min-quantity come", async () => {
