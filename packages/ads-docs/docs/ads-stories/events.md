@@ -84,11 +84,10 @@ once per Story and `session-id`. The store doesn't need to send them (a store
 that calls the ad API without the element sends them itself: see
 [Ad API](./ad-api.md#events)):
 
-- **Impression**: when at least 30% of a Story's card is on screen, once the
-  skeleton leaves. Only the Stories the shopper can see send it: rendering the
-  carousel doesn't send one for every Story, and a card scrolled out of the
-  carousel, or below the fold, sends it only once it comes into view. Nothing
-  is sent while the skeleton is up.
+- **Impression**: for every Story in the carousel, as soon as the skeleton
+  leaves, like the banners' impressions. It doesn't wait for the card to be on
+  screen: the cards below the fold, or hidden at the ends of the carousel,
+  send theirs too. Nothing is sent while the skeleton is up.
 - **View**: when a card's video, or the open player's, plays for 2 continuous
   seconds while at least 50% of it is on screen, with the page visible. A card
   showing only its cover, or a paused video, doesn't count, and cards behind
@@ -99,7 +98,7 @@ that calls the ad API without the element sends them itself: see
   player's window buttons don't count.
 
 Browsers without `IntersectionObserver` can't tell what is on screen: they
-send the impression of every card shown once the skeleton leaves, and no view.
+send the impressions as the others do, and no view.
 
 Each event is a `POST` with a JSON body holding `session_id` and, when set,
 `user_id`, sent with `navigator.sendBeacon` (a `fetch` with `keepalive` when

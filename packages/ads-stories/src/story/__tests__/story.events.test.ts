@@ -13,11 +13,8 @@ import {
   TAG_NAME,
   type VtexAdsStoryCarouselElement,
 } from "../story";
-import {
-  IMPRESSION_THRESHOLD,
-  VIEW_DURATION_MS,
-  VIEW_THRESHOLD,
-} from "../../components/events";
+import { RENDERED_SIDE } from "../../components/carousel";
+import { VIEW_DURATION_MS, VIEW_THRESHOLD } from "../../components/events";
 import {
   installIntersectionObserverMock,
   intersect,
@@ -107,65 +104,59 @@ describe(`${TAG_NAME} events`, () => {
   });
 
   describe("impression", () => {
-    it("sends a Story's impression once 30% of its card is on screen", async () => {
-      const el = await mount([story1]);
-      const solo = query(el, '.carousel[data-layout="solo"] > .card');
-      expect(beaconedOf("impression")).toEqual([]);
+    const allImpressions = [
+      story1.impression_url,
+      story2.impression_url,
+      story3.impression_url,
+    ];
 
-      intersect(solo, IMPRESSION_THRESHOLD - 0.01);
-      expect(beaconedOf("impression")).toEqual([]);
+    it("sends every Story's impression once the carousel renders, with no card on screen", async () => {
+      await mount([story1, story2, story3]);
 
-      intersect(solo, IMPRESSION_THRESHOLD);
-      expect(beaconedOf("impression")).toEqual([story1.impression_url]);
+      expect(beaconedOf("impression")).toEqual(allImpressions);
     });
 
-    it("sends only the impressions of the Stories seen", async () => {
+    it("includes the Stories whose cards are hidden at the ends", async () => {
       const el = await mount([story1, story2, story3]);
-      expect(observed(IMPRESSION_THRESHOLD).length).toBeGreaterThan(1);
 
-      intersect(query(el, ".slide[data-active] > .card"), 1);
-
-      expect(beaconedOf("impression")).toEqual([story1.impression_url]);
+      expect(
+        el.shadowRoot?.querySelectorAll(".slide[data-hidden]").length,
+      ).toBeGreaterThan(0);
+      expect(beaconedOf("impression")).toEqual(allImpressions);
     });
 
-    it("sends each one once, and stops watching the Story", async () => {
-      const el = await mount([story1]);
-      const solo = query(el, '.carousel[data-layout="solo"] > .card');
+    it("includes the Stories without a card on the page", async () => {
+      // More Stories than the rolling layout keeps on the page.
+      const many = Array.from({ length: 2 * RENDERED_SIDE + 2 }, (_, i) => ({
+        ...story1,
+        ad_id: `many-${i}`,
+        impression_url: `${story1.impression_url}-many-${i}`,
+      }));
+      const el = await mount(many, {
+        ...REQUIRED_ATTRIBUTES,
+        quantity: String(many.length),
+      });
 
-      intersect(solo, 1);
-      intersect(solo, 0);
-      intersect(solo, 1);
-
-      expect(beaconedOf("impression")).toEqual([story1.impression_url]);
-      expect(observed(IMPRESSION_THRESHOLD)).not.toContain(solo);
+      expect(el.shadowRoot?.querySelectorAll(".slide").length).toBeLessThan(
+        many.length,
+      );
+      expect(beaconedOf("impression")).toEqual(
+        many.map((story) => story.impression_url),
+      );
     });
 
-    it("watches only the cards on screen, not the hidden ones", async () => {
+    it("sends each one once, whatever the carousel or the player do", async () => {
       const el = await mount([story1, story2, story3]);
-      const hiddenCards = [
-        ...(el.shadowRoot?.querySelectorAll(".slide[data-hidden] > .card") ??
-          []),
-      ];
-
-      expect(hiddenCards.length).toBeGreaterThan(0);
-      for (const hidden of hiddenCards) {
-        expect(observed(IMPRESSION_THRESHOLD)).not.toContain(hidden);
-      }
-    });
-
-    it("sends the impression of the Story shown in the player", async () => {
-      const el = await mount([story1, story2]);
       await click(el, ".slide[data-active] .card-open");
       await click(el, ".player-next");
+      await click(el, ".player-close");
+      intersectAll();
 
-      intersect(query(el, ".player .player-stage > .card"), 1);
-
-      expect(beaconedOf("impression")).toEqual([story2.impression_url]);
+      expect(beaconedOf("impression")).toEqual(allImpressions);
     });
 
     it("posts the session and the user", async () => {
       await mount([story1], { ...REQUIRED_ATTRIBUTES, "user-id": "user-9" });
-      intersectAll();
 
       const blob = vi.mocked(navigator.sendBeacon).mock.calls[0][1] as Blob;
       expect(JSON.parse(await blob.text())).toEqual({
@@ -176,35 +167,40 @@ describe(`${TAG_NAME} events`, () => {
 
     it("sends it once per session, even when the Stories come again", async () => {
       const el = await mount([story1, story2]);
-      intersectAll();
       expect(beaconedOf("impression")).toHaveLength(2);
 
       el.setAttribute("quantity", "4");
       await flushRequest(el);
-      intersectAll();
       expect(beaconedOf("impression")).toHaveLength(2);
 
       el.setAttribute("session-id", "session-2");
       await flushRequest(el);
-      intersectAll();
       expect(beaconedOf("impression")).toHaveLength(4);
+    });
+
+    it("sends only the new Story's impression when a later request adds one", async () => {
+      const el = await mount([story1, story2]);
+
+      getRawAdsMock.mockResolvedValue(rawAdsWith([story1, story2, story3]));
+      el.setAttribute("quantity", "3");
+      await flushRequest(el);
+
+      expect(beaconedOf("impression")).toEqual(allImpressions);
     });
 
     it("sends nothing without Stories", async () => {
       await mount([]);
-      intersectAll();
 
       expect(beaconed()).toEqual([]);
     });
 
     it("sends nothing for a Story without a valid impression URL", async () => {
       await mount([{ ...story1, impression_url: "" }, story2]);
-      intersectAll();
 
       expect(beaconedOf("impression")).toEqual([story2.impression_url]);
     });
 
-    it("sends the impression of every card shown without IntersectionObserver", async () => {
+    it("sends them all without IntersectionObserver too", async () => {
       vi.stubGlobal("IntersectionObserver", undefined);
       await mount([story1, story2]);
 
